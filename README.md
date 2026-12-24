@@ -1,33 +1,37 @@
-# 🦇 Demon Defence — PC & Android Remastered
+# 🦇 Demon Defence — PC & Android Remastered (v1.0.2)
 
 ![Descargas](https://img.shields.io/github/downloads/megaodalis2024-ux/Demon-Defence-PC/total)
+![Última versión](https://img.shields.io/github/v/release/megaodalis2024-ux/Demon-Defence-PC)
 
-Port nativo para **PC** y **Android** con remasterización visual de **Demon Defence**, el clásico juego de defensa de torres (*Tower Defense*) lanzado originalmente para Windows Phone y retirado posteriormente de las tiendas digitales.
+Port nativo para **PC** y **Android** con remasterización visual 4K / 2.5D de **Demon Defence**, el clásico juego de defensa de torres (*Tower Defense*) lanzado originalmente para Windows Phone y retirado posteriormente de las tiendas digitales.
 
 Este proyecto busca preservar el juego original y ofrecer la mejor experiencia posible en dispositivos modernos, sin necesidad de emuladores.
 
 ---
 
-## ✨ Características principales
-* **Ejecución nativa en PC y Android:** construido sobre MonoGame con soporte para pantallas panorámicas, controles táctiles y 60 FPS estables.
-* **Gráficos remasterizados en HD / 4K:** todos los sprites, mapas, torres y enemigos han sido reescalados en alta definición manteniendo el estilo artístico original.
-* **Efectos visuales mejorados:** iluminación dinámica en disparos y torres, sombras suaves, partículas mejoradas, *Motion Blur* configurable y contador de FPS integrado.
-* **Optimizado para móvil:** APK compilado en modo Release con AOT y recorte para arranque rápido y rendimiento fluido.
-* **Ligero y portátil en PC:** no requiere instalador; descomprime y juega (~236 MB de descarga).
-* **Sistema de actualizaciones integrado:** comprueba nuevas versiones directamente desde el menú del juego.
+## ✨ Novedades y características principales (v1.0.2)
+* **Ejecución nativa en PC y Android:** construido sobre MonoGame con soporte para pantallas panorámicas, cámara clásica 2D o inclinada **2.5D a resolución nativa 1:1**, controles táctiles y **60 FPS estables**.
+* **Gráficos remasterizados en HD / 4K:** todos los sprites, mapas, torres y enemigos reescalados en alta definición con mipmaps y filtrado anisotrópico.
+* **Efectos cinematográficos 2.5D:**
+  * Profundidad de campo (*DoF*) en los 4 bordes con protección de nitidez en el plano jugable.
+  * Iluminación dinámica reforzada, oclusión ambiental (AO) calibrada por mundo y reflejos en el suelo tipo *path tracing* escalables por perfil (`Ultra`, `Equilibrado`, `Limpio 60 FPS`).
+  * VFX ambientales por mapa (ceniza, polvo, chispas, bruma), distorsión radial corta de impacto y Bloom realista calibrado.
+* **Nueva pestaña «Medidores» en Opciones Gráficas:** ajusta en tiempo real (`0 %` – `150 %`) la **Iluminación**, la **Profundidad de campo** y las **Partículas** tanto en PC (`F2`) como en Android (ícono de engranaje).
+* **Transiciones `Next` ultrarrápidas (< 1 s):** precarga asíncrona en segundo plano sin congelamientos al pasar a batalla.
+* **Actualizador integrado inteligente:** descarga automáticamente el `.zip` en PC y el `.apk` en Android.
 
 ---
 
-## ⬇️ Descarga e instalación
+## ⬇️ Descarga e instalación (v1.0.2)
 
-### 💻 Versión PC (Windows)
-1. Ve a la sección de [**Releases (Lanzamientos)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest) y descarga **`DemonDefence-PC-v1.0.0.zip`**.
+### 💻 Versión PC (Windows x64)
+1. Descarga directamente [**`DemonDefence-PC-v1.0.2.zip`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.2/DemonDefence-PC-v1.0.2.zip) (~239 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
 2. Instala [**Microsoft .NET 8 Desktop Runtime (x64)**](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) si aún no lo tienes en tu equipo.
 3. Descomprime el archivo `.zip` en una carpeta de tu PC.
 4. Ejecuta **`DemonDefence.exe`**.
 
 ### 📱 Versión Android (APK)
-1. Ve a la sección de [**Releases (Lanzamientos)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest) y descarga **`DemonDefence-Android-HD-Final.apk`** (~264 MB).
+1. Descarga directamente [**`DemonDefence-Android-v1.0.2.apk`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.2/DemonDefence-Android-v1.0.2.apk) (~264 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
 2. Abre el archivo `.apk` desde tu teléfono (si Android lo pide, habilita **Instalar apps de orígenes desconocidos** para tu navegador o gestor de archivos).
 3. Instala y juega.
 
@@ -37,7 +41,7 @@ Este proyecto busca preservar el juego original y ofrecer la mejor experiencia p
 
 | Plataforma | Requisitos recomendados |
 | :--- | :--- |
-| **PC (Windows)** | Windows 10 / 11 (64-bit), [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0), GPU OpenGL 3.0+, ~300 MB libres |
+| **PC (Windows)** | Windows 10 / 11 (64-bit), [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0), GPU OpenGL 3.0+, ~350 MB libres |
 | **Android** | Android 8.0 o superior, pantalla táctil, ~350 MB libres |
 
 ---
