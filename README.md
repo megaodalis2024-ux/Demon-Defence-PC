@@ -36,9 +36,7 @@ Este proyecto busca preservar el juego original y ofrecer la mejor experiencia p
 ## ⬇️ Descarga e instalación (v1.0.3)
 
 ### 💻 Versión PC (Windows x64)
-> La v1.0.3 todavía no tiene paquete para PC: el último `.zip` disponible es el de la v1.0.2.
-
-1. Descarga directamente [**`DemonDefence-PC-v1.0.2.zip`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.2/DemonDefence-PC-v1.0.2.zip) (~239 MB).
+1. Descarga directamente [**`DemonDefence-PC-v1.0.3-HUD.zip`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.3/DemonDefence-PC-v1.0.3-HUD.zip) (~270 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
 2. Instala [**Microsoft .NET 8 Desktop Runtime (x64)**](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) si aún no lo tienes en tu equipo.
 3. Descomprime el archivo `.zip` en una carpeta de tu PC.
 4. Ejecuta **`DemonDefence.exe`**.
