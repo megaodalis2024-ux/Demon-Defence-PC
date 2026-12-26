@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-android</TargetFramework>
+    <!-- Compila sin definir ANDROID_HOME: usa el SDK de Android Studio si esta en su sitio habitual -->
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' and '$(ANDROID_HOME)' == '' and Exists('$(LOCALAPPDATA)\Android\Sdk\platform-tools')">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <!-- Moviles (arm64, arm) y emuladores/Chromebook (x64). Sin x86 de 32 bits: 5 MB menos -->
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+    <ApplicationId>com.demondefence.android</ApplicationId>
+    <ApplicationTitle>Demon Defence</ApplicationTitle>
+    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.3</ApplicationDisplayVersion>
+    <AssemblyName>DemonDefence</AssemblyName>
+    <RootNamespace>DemonDefence</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>$(NoWarn);CS0108;CS0114;CS0162;CS0168;CS0169;CS0219;CS0414;CS0618;CS0649;CS0659;CS0660;CS0661;CS8981;SYSLIB0011;SYSLIB0014</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DemonDefencePC\src\**\*.cs" Link="src\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\DemonDefencePC\Platform\**\*.cs" Link="Platform\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidAsset Include="..\DemonDefencePC\Content\**\*.*" Exclude="..\DemonDefencePC\Content\**\*.ogg" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Texturas HD (~240 MB). Para probar sin ellas: dotnet build/publish ... -p:IncludeHD=false -->
+    <AndroidAsset Condition="'$(IncludeHD)' != 'false'" Include="..\ContentHD_Opt\**\*.png" Exclude="..\ContentHD_Opt\GameImages\images\store.png;..\ContentHD_Opt\GameImages\images\duihuan.png;..\ContentHD_Opt\GameImages\images\main_promo.png" Link="ContentHD\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\cocos2d.Framework\cocos2d.Framework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Android" Version="3.8.6.1" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+  </ItemGroup>
+
+  <!-- Release final: recorte + AOT. Lo que se carga por reflexion se conserva entero:
+       MonoGame (lectores de contenido .xnb por Activator), cocos2d.Framework, StbImageSharp y el juego.
+       System.Text.Json necesita la reflexion activada para leer/guardar settings.json con recorte. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="MonoGame.Framework" RootMode="All" />
+    <TrimmerRootAssembly Include="cocos2d.Framework" RootMode="All" />
+    <TrimmerRootAssembly Include="StbImageSharp" RootMode="All" />
+    <TrimmerRootAssembly Include="DemonDefence" RootMode="All" />
+  </ItemGroup>
+</Project>

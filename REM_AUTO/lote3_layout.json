@@ -1,0 +1,3944 @@
+﻿[
+    {
+        "File":  "L3_tower_ball_s1.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s1",
+                          "X":  26,
+                          "Y":  1009,
+                          "W":  620,
+                          "H":  621,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s2.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s2",
+                          "X":  1217,
+                          "Y":  970,
+                          "W":  619,
+                          "H":  634,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s3.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s3",
+                          "X":  1414,
+                          "Y":  24,
+                          "W":  591,
+                          "H":  556,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s4.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s4",
+                          "X":  18,
+                          "Y":  1839,
+                          "W":  589,
+                          "H":  149,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s5.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s5",
+                          "X":  17,
+                          "Y":  2021,
+                          "W":  590,
+                          "H":  150,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s6.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s6",
+                          "X":  19,
+                          "Y":  2213,
+                          "W":  589,
+                          "H":  131,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s7.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s7",
+                          "X":  23,
+                          "Y":  1668,
+                          "W":  590,
+                          "H":  132,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s8.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s8",
+                          "X":  931,
+                          "Y":  1017,
+                          "W":  120,
+                          "H":  590,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s9.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s9",
+                          "X":  931,
+                          "Y":  1633,
+                          "W":  115,
+                          "H":  591,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s10.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s10",
+                          "X":  1074,
+                          "Y":  1732,
+                          "W":  590,
+                          "H":  105,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s11.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s11",
+                          "X":  15,
+                          "Y":  2383,
+                          "W":  591,
+                          "H":  100,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s12.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s12",
+                          "X":  1072,
+                          "Y":  1865,
+                          "W":  529,
+                          "H":  94,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s13.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s13",
+                          "X":  1072,
+                          "Y":  2095,
+                          "W":  529,
+                          "H":  90,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s14.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s14",
+                          "X":  1073,
+                          "Y":  2212,
+                          "W":  529,
+                          "H":  81,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_s15.png",
+        "Type":  "single",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_s15",
+                          "X":  1073,
+                          "Y":  1992,
+                          "W":  528,
+                          "H":  79,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g1_c0",
+                          "X":  659,
+                          "Y":  1273,
+                          "W":  252,
+                          "H":  254,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g1_c1",
+                          "X":  660,
+                          "Y":  1009,
+                          "W":  251,
+                          "H":  254,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g1_c2",
+                          "X":  1092,
+                          "Y":  1220,
+                          "W":  272,
+                          "H":  365,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g1_c3",
+                          "X":  1093,
+                          "Y":  335,
+                          "W":  307,
+                          "H":  442,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g2_c0",
+                          "X":  626,
+                          "Y":  1974,
+                          "W":  254,
+                          "H":  199,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g2_c1",
+                          "X":  626,
+                          "Y":  2190,
+                          "W":  253,
+                          "H":  199,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g2_c2",
+                          "X":  634,
+                          "Y":  1758,
+                          "W":  252,
+                          "H":  199,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g2_c3",
+                          "X":  658,
+                          "Y":  1542,
+                          "W":  254,
+                          "H":  199,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g3_c0",
+                          "X":  1066,
+                          "Y":  2319,
+                          "W":  249,
+                          "H":  191,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g3_c1",
+                          "X":  626,
+                          "Y":  2410,
+                          "W":  251,
+                          "H":  187,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g3_c2",
+                          "X":  1850,
+                          "Y":  2149,
+                          "W":  187,
+                          "H":  249,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g3_c3",
+                          "X":  1851,
+                          "Y":  1884,
+                          "W":  185,
+                          "H":  250,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g4_c0",
+                          "X":  1851,
+                          "Y":  1640,
+                          "W":  178,
+                          "H":  231,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g4_c1",
+                          "X":  1329,
+                          "Y":  2316,
+                          "W":  229,
+                          "H":  177,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g4_c2",
+                          "X":  1851,
+                          "Y":  1144,
+                          "W":  178,
+                          "H":  231,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g4_c3",
+                          "X":  1852,
+                          "Y":  1393,
+                          "W":  176,
+                          "H":  230,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g5_c0",
+                          "X":  1390,
+                          "Y":  718,
+                          "W":  257,
+                          "H":  221,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g5_c1",
+                          "X":  1337,
+                          "Y":  1493,
+                          "W":  211,
+                          "H":  217,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g5_c2",
+                          "X":  1618,
+                          "Y":  2037,
+                          "W":  201,
+                          "H":  159,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g5_c3",
+                          "X":  891,
+                          "Y":  2462,
+                          "W":  161,
+                          "H":  200,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g6_c0",
+                          "X":  1618,
+                          "Y":  1861,
+                          "W":  201,
+                          "H":  159,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g6_c1",
+                          "X":  891,
+                          "Y":  2246,
+                          "W":  162,
+                          "H":  199,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g6_c2",
+                          "X":  1632,
+                          "Y":  583,
+                          "W":  310,
+                          "H":  217,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g6_c3",
+                          "X":  1246,
+                          "Y":  56,
+                          "W":  194,
+                          "H":  271,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g7_c0",
+                          "X":  890,
+                          "Y":  394,
+                          "W":  150,
+                          "H":  152,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g7_c1",
+                          "X":  469,
+                          "Y":  819,
+                          "W":  120,
+                          "H":  114,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g7_c2",
+                          "X":  54,
+                          "Y":  388,
+                          "W":  128,
+                          "H":  112,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g7_c3",
+                          "X":  1898,
+                          "Y":  956,
+                          "W":  137,
+                          "H":  169,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g8_c0",
+                          "X":  335,
+                          "Y":  169,
+                          "W":  111,
+                          "H":  113,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g8_c1",
+                          "X":  1687,
+                          "Y":  1720,
+                          "W":  149,
+                          "H":  127,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g8_c2",
+                          "X":  1695,
+                          "Y":  317,
+                          "W":  82,
+                          "H":  82,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g8_c3",
+                          "X":  785,
+                          "Y":  798,
+                          "W":  77,
+                          "H":  114,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g9_c0",
+                          "X":  1551,
+                          "Y":  1230,
+                          "W":  58,
+                          "H":  55,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g9_c1",
+                          "X":  1728,
+                          "Y":  2250,
+                          "W":  60,
+                          "H":  60,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g9_c2",
+                          "X":  583,
+                          "Y":  778,
+                          "W":  46,
+                          "H":  46,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g9_c3",
+                          "X":  99,
+                          "Y":  674,
+                          "W":  116,
+                          "H":  60,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g10.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g10_c0",
+                          "X":  527,
+                          "Y":  291,
+                          "W":  46,
+                          "H":  46,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_ball_g10_c1",
+                          "X":  736,
+                          "Y":  310,
+                          "W":  46,
+                          "H":  45,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_ball_g10_c2",
+                          "X":  96,
+                          "Y":  869,
+                          "W":  45,
+                          "H":  42,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_ball_g10_c3",
+                          "X":  778,
+                          "Y":  597,
+                          "W":  46,
+                          "H":  42,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_ball_g11.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_ball.png",
+        "AtlasW":  2048,
+        "AtlasH":  4096,
+        "Items":  [
+                      {
+                          "Id":  "tower_ball_g11_c0",
+                          "X":  67,
+                          "Y":  605,
+                          "W":  121,
+                          "H":  40,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_s1.png",
+        "Type":  "single",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_s1",
+                          "X":  976,
+                          "Y":  10,
+                          "W":  857,
+                          "H":  86,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_s2.png",
+        "Type":  "single",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_s2",
+                          "X":  1956,
+                          "Y":  318,
+                          "W":  74,
+                          "H":  650,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_s3.png",
+        "Type":  "single",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_s3",
+                          "X":  9,
+                          "Y":  49,
+                          "W":  881,
+                          "H":  19,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g1_c0",
+                          "X":  298,
+                          "Y":  1505,
+                          "W":  242,
+                          "H":  247,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g1_c1",
+                          "X":  90,
+                          "Y":  1769,
+                          "W":  242,
+                          "H":  247,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g1_c2",
+                          "X":  8,
+                          "Y":  112,
+                          "W":  231,
+                          "H":  252,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g1_c3",
+                          "X":  10,
+                          "Y":  646,
+                          "W":  221,
+                          "H":  248,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g2_c0",
+                          "X":  327,
+                          "Y":  985,
+                          "W":  229,
+                          "H":  231,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g2_c1",
+                          "X":  255,
+                          "Y":  378,
+                          "W":  221,
+                          "H":  252,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g2_c2",
+                          "X":  541,
+                          "Y":  1226,
+                          "W":  225,
+                          "H":  237,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g2_c3",
+                          "X":  306,
+                          "Y":  1244,
+                          "W":  222,
+                          "H":  243,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g3_c0",
+                          "X":  242,
+                          "Y":  655,
+                          "W":  221,
+                          "H":  238,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g3_c1",
+                          "X":  256,
+                          "Y":  113,
+                          "W":  222,
+                          "H":  253,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g3_c2",
+                          "X":  90,
+                          "Y":  989,
+                          "W":  220,
+                          "H":  242,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g3_c3",
+                          "X":  569,
+                          "Y":  978,
+                          "W":  220,
+                          "H":  237,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g4_c0",
+                          "X":  88,
+                          "Y":  1504,
+                          "W":  194,
+                          "H":  252,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g4_c1",
+                          "X":  88,
+                          "Y":  1253,
+                          "W":  203,
+                          "H":  233,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g4_c2",
+                          "X":  345,
+                          "Y":  1762,
+                          "W":  220,
+                          "H":  237,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g4_c3",
+                          "X":  800,
+                          "Y":  980,
+                          "W":  199,
+                          "H":  208,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g5_c0",
+                          "X":  736,
+                          "Y":  1474,
+                          "W":  178,
+                          "H":  227,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g5_c1",
+                          "X":  776,
+                          "Y":  1226,
+                          "W":  179,
+                          "H":  227,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g5_c2",
+                          "X":  760,
+                          "Y":  1716,
+                          "W":  185,
+                          "H":  208,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g5_c3",
+                          "X":  484,
+                          "Y":  377,
+                          "W":  162,
+                          "H":  190,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g6_c0",
+                          "X":  488,
+                          "Y":  112,
+                          "W":  143,
+                          "H":  191,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g6_c1",
+                          "X":  656,
+                          "Y":  112,
+                          "W":  129,
+                          "H":  191,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g6_c2",
+                          "X":  983,
+                          "Y":  1238,
+                          "W":  176,
+                          "H":  166,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g6_c3",
+                          "X":  9,
+                          "Y":  413,
+                          "W":  222,
+                          "H":  219,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g7_c0",
+                          "X":  660,
+                          "Y":  313,
+                          "W":  130,
+                          "H":  190,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g7_c1",
+                          "X":  928,
+                          "Y":  1476,
+                          "W":  130,
+                          "H":  191,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g7_c2",
+                          "X":  960,
+                          "Y":  1689,
+                          "W":  130,
+                          "H":  190,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g7_c3",
+                          "X":  556,
+                          "Y":  1479,
+                          "W":  171,
+                          "H":  227,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g8_c0",
+                          "X":  1202,
+                          "Y":  983,
+                          "W":  154,
+                          "H":  141,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g8_c1",
+                          "X":  969,
+                          "Y":  1897,
+                          "W":  130,
+                          "H":  141,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g8_c2",
+                          "X":  1115,
+                          "Y":  1618,
+                          "W":  121,
+                          "H":  135,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g8_c3",
+                          "X":  577,
+                          "Y":  1728,
+                          "W":  123,
+                          "H":  226,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g9_c0",
+                          "X":  510,
+                          "Y":  843,
+                          "W":  125,
+                          "H":  114,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g9_c1",
+                          "X":  508,
+                          "Y":  680,
+                          "W":  155,
+                          "H":  96,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_cuttle_g9_c2",
+                          "X":  1019,
+                          "Y":  982,
+                          "W":  115,
+                          "H":  199,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_cuttle_g9_c3",
+                          "X":  17,
+                          "Y":  1807,
+                          "W":  33,
+                          "H":  129,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_cuttle_g10.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_cuttle.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_cuttle_g10_c0",
+                          "X":  1077,
+                          "Y":  997,
+                          "W":  40,
+                          "H":  123,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_cuttle_g10_c1",
+                          "X":  677,
+                          "Y":  1786,
+                          "W":  60,
+                          "H":  134,
+                          "Cell":  1
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g1_c0",
+                          "X":  9,
+                          "Y":  737,
+                          "W":  254,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g1_c1",
+                          "X":  9,
+                          "Y":  473,
+                          "W":  254,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g1_c2",
+                          "X":  490,
+                          "Y":  1017,
+                          "W":  251,
+                          "H":  254,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g1_c3",
+                          "X":  490,
+                          "Y":  753,
+                          "W":  251,
+                          "H":  254,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g2_c0",
+                          "X":  10,
+                          "Y":  1001,
+                          "W":  251,
+                          "H":  254,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g2_c1",
+                          "X":  754,
+                          "Y":  753,
+                          "W":  251,
+                          "H":  254,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g2_c2",
+                          "X":  489,
+                          "Y":  1288,
+                          "W":  248,
+                          "H":  238,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g2_c3",
+                          "X":  9,
+                          "Y":  1272,
+                          "W":  248,
+                          "H":  238,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g3_c0",
+                          "X":  753,
+                          "Y":  1024,
+                          "W":  248,
+                          "H":  237,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g3_c1",
+                          "X":  753,
+                          "Y":  1280,
+                          "W":  248,
+                          "H":  237,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g3_c2",
+                          "X":  272,
+                          "Y":  1201,
+                          "W":  207,
+                          "H":  222,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g3_c3",
+                          "X":  272,
+                          "Y":  961,
+                          "W":  207,
+                          "H":  222,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g4_c0",
+                          "X":  272,
+                          "Y":  721,
+                          "W":  207,
+                          "H":  222,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g4_c1",
+                          "X":  272,
+                          "Y":  481,
+                          "W":  207,
+                          "H":  222,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g4_c2",
+                          "X":  754,
+                          "Y":  1529,
+                          "W":  198,
+                          "H":  149,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g4_c3",
+                          "X":  9,
+                          "Y":  1812,
+                          "W":  149,
+                          "H":  198,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g5_c0",
+                          "X":  258,
+                          "Y":  1645,
+                          "W":  198,
+                          "H":  149,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g5_c1",
+                          "X":  490,
+                          "Y":  1537,
+                          "W":  198,
+                          "H":  149,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g5_c2",
+                          "X":  278,
+                          "Y":  1434,
+                          "W":  200,
+                          "H":  200,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g5_c3",
+                          "X":  169,
+                          "Y":  1809,
+                          "W":  185,
+                          "H":  185,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g6_c0",
+                          "X":  709,
+                          "Y":  1689,
+                          "W":  162,
+                          "H":  166,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g6_c1",
+                          "X":  551,
+                          "Y":  1706,
+                          "W":  131,
+                          "H":  133,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g6_c2",
+                          "X":  876,
+                          "Y":  437,
+                          "W":  135,
+                          "H":  138,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g6_c3",
+                          "X":  907,
+                          "Y":  18,
+                          "W":  108,
+                          "H":  108,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g7_c0",
+                          "X":  907,
+                          "Y":  241,
+                          "W":  52,
+                          "H":  175,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g7_c1",
+                          "X":  387,
+                          "Y":  304,
+                          "W":  82,
+                          "H":  92,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g7_c2",
+                          "X":  403,
+                          "Y":  152,
+                          "W":  82,
+                          "H":  71,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g7_c3",
+                          "X":  713,
+                          "Y":  328,
+                          "W":  113,
+                          "H":  60,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g8_c0",
+                          "X":  609,
+                          "Y":  21,
+                          "W":  87,
+                          "H":  87,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g8_c1",
+                          "X":  94,
+                          "Y":  1613,
+                          "W":  74,
+                          "H":  79,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g8_c2",
+                          "X":  501,
+                          "Y":  234,
+                          "W":  89,
+                          "H":  65,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g8_c3",
+                          "X":  918,
+                          "Y":  154,
+                          "W":  77,
+                          "H":  66,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g9_c0",
+                          "X":  30,
+                          "Y":  90,
+                          "W":  71,
+                          "H":  79,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g9_c1",
+                          "X":  315,
+                          "Y":  15,
+                          "W":  70,
+                          "H":  77,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g9_c2",
+                          "X":  826,
+                          "Y":  129,
+                          "W":  66,
+                          "H":  68,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g9_c3",
+                          "X":  15,
+                          "Y":  277,
+                          "W":  68,
+                          "H":  60,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g10.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g10_c0",
+                          "X":  111,
+                          "Y":  369,
+                          "W":  67,
+                          "H":  75,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g10_c1",
+                          "X":  144,
+                          "Y":  22,
+                          "W":  68,
+                          "H":  60,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g10_c2",
+                          "X":  813,
+                          "Y":  247,
+                          "W":  65,
+                          "H":  73,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g10_c3",
+                          "X":  268,
+                          "Y":  400,
+                          "W":  66,
+                          "H":  59,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g11.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g11_c0",
+                          "X":  417,
+                          "Y":  1870,
+                          "W":  60,
+                          "H":  56,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g11_c1",
+                          "X":  525,
+                          "Y":  74,
+                          "W":  55,
+                          "H":  60,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g11_c2",
+                          "X":  755,
+                          "Y":  14,
+                          "W":  56,
+                          "H":  60,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g11_c3",
+                          "X":  503,
+                          "Y":  555,
+                          "W":  84,
+                          "H":  45,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g12.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g12_c0",
+                          "X":  799,
+                          "Y":  556,
+                          "W":  59,
+                          "H":  53,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_iceStar_g12_c1",
+                          "X":  589,
+                          "Y":  300,
+                          "W":  53,
+                          "H":  58,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_iceStar_g12_c2",
+                          "X":  566,
+                          "Y":  460,
+                          "W":  60,
+                          "H":  55,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_iceStar_g12_c3",
+                          "X":  651,
+                          "Y":  408,
+                          "W":  47,
+                          "H":  44,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_iceStar_g13.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_iceStar.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_iceStar_g13_c0",
+                          "X":  38,
+                          "Y":  1694,
+                          "W":  55,
+                          "H":  59,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g1_c0",
+                          "X":  548,
+                          "Y":  725,
+                          "W":  256,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g1_c1",
+                          "X":  800,
+                          "Y":  1549,
+                          "W":  256,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g1_c2",
+                          "X":  692,
+                          "Y":  1827,
+                          "W":  252,
+                          "H":  207,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g1_c3",
+                          "X":  830,
+                          "Y":  267,
+                          "W":  207,
+                          "H":  232,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g2_c0",
+                          "X":  846,
+                          "Y":  15,
+                          "W":  198,
+                          "H":  220,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g2_c1",
+                          "X":  813,
+                          "Y":  669,
+                          "W":  197,
+                          "H":  221,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g2_c2",
+                          "X":  958,
+                          "Y":  1250,
+                          "W":  198,
+                          "H":  209,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g2_c3",
+                          "X":  1065,
+                          "Y":  1481,
+                          "W":  197,
+                          "H":  205,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g3_c0",
+                          "X":  920,
+                          "Y":  926,
+                          "W":  201,
+                          "H":  197,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g3_c1",
+                          "X":  960,
+                          "Y":  1838,
+                          "W":  198,
+                          "H":  197,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g3_c2",
+                          "X":  551,
+                          "Y":  1286,
+                          "W":  241,
+                          "H":  241,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g3_c3",
+                          "X":  659,
+                          "Y":  1554,
+                          "W":  132,
+                          "H":  255,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g4_c0",
+                          "X":  11,
+                          "Y":  1680,
+                          "W":  132,
+                          "H":  287,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g4_c1",
+                          "X":  155,
+                          "Y":  1683,
+                          "W":  132,
+                          "H":  288,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g4_c2",
+                          "X":  420,
+                          "Y":  1849,
+                          "W":  258,
+                          "H":  132,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g4_c3",
+                          "X":  17,
+                          "Y":  825,
+                          "W":  157,
+                          "H":  335,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g5_c0",
+                          "X":  552,
+                          "Y":  994,
+                          "W":  118,
+                          "H":  249,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g5_c1",
+                          "X":  135,
+                          "Y":  742,
+                          "W":  262,
+                          "H":  129,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g5_c2",
+                          "X":  299,
+                          "Y":  1680,
+                          "W":  103,
+                          "H":  282,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g5_c3",
+                          "X":  419,
+                          "Y":  1271,
+                          "W":  103,
+                          "H":  281,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g6_c0",
+                          "X":  402,
+                          "Y":  863,
+                          "W":  135,
+                          "H":  290,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g6_c1",
+                          "X":  687,
+                          "Y":  991,
+                          "W":  103,
+                          "H":  253,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g6_c2",
+                          "X":  824,
+                          "Y":  1262,
+                          "W":  118,
+                          "H":  236,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g6_c3",
+                          "X":  538,
+                          "Y":  1552,
+                          "W":  106,
+                          "H":  268,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g7_c0",
+                          "X":  418,
+                          "Y":  1567,
+                          "W":  106,
+                          "H":  268,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g7_c1",
+                          "X":  1176,
+                          "Y":  1704,
+                          "W":  179,
+                          "H":  182,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g7_c2",
+                          "X":  726,
+                          "Y":  15,
+                          "W":  106,
+                          "H":  240,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g7_c3",
+                          "X":  145,
+                          "Y":  1144,
+                          "W":  248,
+                          "H":  94,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g8_c0",
+                          "X":  870,
+                          "Y":  518,
+                          "W":  210,
+                          "H":  118,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g8_c1",
+                          "X":  728,
+                          "Y":  268,
+                          "W":  88,
+                          "H":  243,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g8_c2",
+                          "X":  809,
+                          "Y":  996,
+                          "W":  96,
+                          "H":  242,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g8_c3",
+                          "X":  1024,
+                          "Y":  655,
+                          "W":  92,
+                          "H":  214,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g9_c0",
+                          "X":  71,
+                          "Y":  1504,
+                          "W":  188,
+                          "H":  126,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g9_c1",
+                          "X":  92,
+                          "Y":  1295,
+                          "W":  204,
+                          "H":  122,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g9_c2",
+                          "X":  230,
+                          "Y":  49,
+                          "W":  162,
+                          "H":  90,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g9_c3",
+                          "X":  268,
+                          "Y":  1384,
+                          "W":  108,
+                          "H":  159,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g10.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g10_c0",
+                          "X":  538,
+                          "Y":  396,
+                          "W":  97,
+                          "H":  105,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g10_c1",
+                          "X":  568,
+                          "Y":  227,
+                          "W":  96,
+                          "H":  109,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g10_c2",
+                          "X":  738,
+                          "Y":  529,
+                          "W":  111,
+                          "H":  111,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g10_c3",
+                          "X":  270,
+                          "Y":  588,
+                          "W":  88,
+                          "H":  86,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g11.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g11_c0",
+                          "X":  42,
+                          "Y":  391,
+                          "W":  95,
+                          "H":  96,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g11_c1",
+                          "X":  41,
+                          "Y":  240,
+                          "W":  84,
+                          "H":  82,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_roket_g11_c2",
+                          "X":  930,
+                          "Y":  1144,
+                          "W":  86,
+                          "H":  83,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_roket_g11_c3",
+                          "X":  405,
+                          "Y":  76,
+                          "W":  85,
+                          "H":  66,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_roket_g12.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_roket.png",
+        "AtlasW":  2048,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_roket_g12_c0",
+                          "X":  404,
+                          "Y":  586,
+                          "W":  94,
+                          "H":  69,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_roket_g12_c1",
+                          "X":  42,
+                          "Y":  1423,
+                          "W":  88,
+                          "H":  65,
+                          "Cell":  1
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g1_c0",
+                          "X":  15,
+                          "Y":  12,
+                          "W":  338,
+                          "H":  375,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g1_c1",
+                          "X":  15,
+                          "Y":  403,
+                          "W":  299,
+                          "H":  377,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g1_c2",
+                          "X":  11,
+                          "Y":  1060,
+                          "W":  252,
+                          "H":  251,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g1_c3",
+                          "X":  11,
+                          "Y":  796,
+                          "W":  252,
+                          "H":  251,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g2_c0",
+                          "X":  273,
+                          "Y":  1060,
+                          "W":  236,
+                          "H":  250,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g2_c1",
+                          "X":  294,
+                          "Y":  801,
+                          "W":  233,
+                          "H":  245,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g2_c2",
+                          "X":  530,
+                          "Y":  1060,
+                          "W":  246,
+                          "H":  232,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g2_c3",
+                          "X":  295,
+                          "Y":  1325,
+                          "W":  230,
+                          "H":  241,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g3_c0",
+                          "X":  10,
+                          "Y":  1334,
+                          "W":  224,
+                          "H":  240,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g3_c1",
+                          "X":  341,
+                          "Y":  418,
+                          "W":  220,
+                          "H":  236,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g3_c2",
+                          "X":  17,
+                          "Y":  1617,
+                          "W":  244,
+                          "H":  221,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g3_c3",
+                          "X":  387,
+                          "Y":  37,
+                          "W":  239,
+                          "H":  217,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g4_c0",
+                          "X":  643,
+                          "Y":  17,
+                          "W":  244,
+                          "H":  205,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g4_c1",
+                          "X":  542,
+                          "Y":  1330,
+                          "W":  216,
+                          "H":  229,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g4_c2",
+                          "X":  273,
+                          "Y":  1597,
+                          "W":  225,
+                          "H":  213,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g4_c3",
+                          "X":  638,
+                          "Y":  270,
+                          "W":  213,
+                          "H":  225,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g5_c0",
+                          "X":  784,
+                          "Y":  1330,
+                          "W":  216,
+                          "H":  228,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g5_c1",
+                          "X":  547,
+                          "Y":  1579,
+                          "W":  205,
+                          "H":  220,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g5_c2",
+                          "X":  557,
+                          "Y":  675,
+                          "W":  204,
+                          "H":  219,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g5_c3",
+                          "X":  9,
+                          "Y":  1853,
+                          "W":  243,
+                          "H":  185,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g6_c0",
+                          "X":  525,
+                          "Y":  1836,
+                          "W":  223,
+                          "H":  203,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g6_c1",
+                          "X":  771,
+                          "Y":  1836,
+                          "W":  223,
+                          "H":  202,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g6_c2",
+                          "X":  794,
+                          "Y":  918,
+                          "W":  166,
+                          "H":  211,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g6_c3",
+                          "X":  611,
+                          "Y":  507,
+                          "W":  211,
+                          "H":  148,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g7_c0",
+                          "X":  281,
+                          "Y":  1839,
+                          "W":  188,
+                          "H":  164,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g7_c1",
+                          "X":  806,
+                          "Y":  671,
+                          "W":  178,
+                          "H":  192,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g7_c2",
+                          "X":  807,
+                          "Y":  1153,
+                          "W":  186,
+                          "H":  147,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_lz_g7_c3",
+                          "X":  865,
+                          "Y":  243,
+                          "W":  145,
+                          "H":  165,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_lz_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_lz.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_lz_g8_c0",
+                          "X":  549,
+                          "Y":  910,
+                          "W":  166,
+                          "H":  129,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_lz_g8_c1",
+                          "X":  378,
+                          "Y":  269,
+                          "W":  126,
+                          "H":  123,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_lz_g8_c2",
+                          "X":  848,
+                          "Y":  514,
+                          "W":  146,
+                          "H":  134,
+                          "Cell":  2
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g1_c0",
+                          "X":  272,
+                          "Y":  336,
+                          "W":  256,
+                          "H":  256,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g1_c1",
+                          "X":  8,
+                          "Y":  336,
+                          "W":  256,
+                          "H":  256,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g1_c2",
+                          "X":  536,
+                          "Y":  553,
+                          "W":  253,
+                          "H":  185,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g1_c3",
+                          "X":  12,
+                          "Y":  601,
+                          "W":  239,
+                          "H":  197,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g2_c0",
+                          "X":  18,
+                          "Y":  15,
+                          "W":  303,
+                          "H":  304,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g2_c1",
+                          "X":  346,
+                          "Y":  15,
+                          "W":  303,
+                          "H":  304,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g2_c2",
+                          "X":  265,
+                          "Y":  607,
+                          "W":  245,
+                          "H":  174,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g2_c3",
+                          "X":  523,
+                          "Y":  752,
+                          "W":  230,
+                          "H":  188,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g3_c0",
+                          "X":  807,
+                          "Y":  556,
+                          "W":  205,
+                          "H":  210,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g3_c1",
+                          "X":  268,
+                          "Y":  795,
+                          "W":  228,
+                          "H":  176,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g3_c2",
+                          "X":  775,
+                          "Y":  777,
+                          "W":  197,
+                          "H":  205,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g3_c3",
+                          "X":  513,
+                          "Y":  952,
+                          "W":  204,
+                          "H":  188,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g4_c0",
+                          "X":  238,
+                          "Y":  990,
+                          "W":  194,
+                          "H":  192,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g4_c1",
+                          "X":  14,
+                          "Y":  811,
+                          "W":  161,
+                          "H":  204,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g4_c2",
+                          "X":  730,
+                          "Y":  994,
+                          "W":  185,
+                          "H":  171,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g4_c3",
+                          "X":  442,
+                          "Y":  1155,
+                          "W":  179,
+                          "H":  171,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g5_c0",
+                          "X":  683,
+                          "Y":  295,
+                          "W":  233,
+                          "H":  233,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g5_c1",
+                          "X":  683,
+                          "Y":  23,
+                          "W":  233,
+                          "H":  233,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g5_c2",
+                          "X":  58,
+                          "Y":  1028,
+                          "W":  137,
+                          "H":  169,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g5_c3",
+                          "X":  221,
+                          "Y":  1204,
+                          "W":  151,
+                          "H":  151,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bigball_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bigball.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bigball_g6_c0",
+                          "X":  21,
+                          "Y":  1220,
+                          "W":  151,
+                          "H":  151,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bigball_g6_c1",
+                          "X":  639,
+                          "Y":  1176,
+                          "W":  149,
+                          "H":  127,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bigball_g6_c2",
+                          "X":  646,
+                          "Y":  1325,
+                          "W":  118,
+                          "H":  117,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bigball_g6_c3",
+                          "X":  814,
+                          "Y":  1189,
+                          "W":  118,
+                          "H":  117,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g1_c0",
+                          "X":  9,
+                          "Y":  9,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g1_c1",
+                          "X":  273,
+                          "Y":  9,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g1_c2",
+                          "X":  803,
+                          "Y":  9,
+                          "W":  209,
+                          "H":  242,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g1_c3",
+                          "X":  803,
+                          "Y":  267,
+                          "W":  203,
+                          "H":  242,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g2_c0",
+                          "X":  11,
+                          "Y":  610,
+                          "W":  242,
+                          "H":  203,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g2_c1",
+                          "X":  272,
+                          "Y":  375,
+                          "W":  242,
+                          "H":  214,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g2_c2",
+                          "X":  12,
+                          "Y":  383,
+                          "W":  242,
+                          "H":  214,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g2_c3",
+                          "X":  15,
+                          "Y":  825,
+                          "W":  241,
+                          "H":  204,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g3_c0",
+                          "X":  531,
+                          "Y":  415,
+                          "W":  242,
+                          "H":  214,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g3_c1",
+                          "X":  270,
+                          "Y":  607,
+                          "W":  242,
+                          "H":  214,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g3_c2",
+                          "X":  543,
+                          "Y":  10,
+                          "W":  245,
+                          "H":  240,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g3_c3",
+                          "X":  520,
+                          "Y":  644,
+                          "W":  243,
+                          "H":  128,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g4_c0",
+                          "X":  522,
+                          "Y":  788,
+                          "W":  244,
+                          "H":  129,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g4_c1",
+                          "X":  543,
+                          "Y":  268,
+                          "W":  245,
+                          "H":  128,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g4_c2",
+                          "X":  268,
+                          "Y":  836,
+                          "W":  244,
+                          "H":  129,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g4_c3",
+                          "X":  782,
+                          "Y":  681,
+                          "W":  228,
+                          "H":  171,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g5_c0",
+                          "X":  11,
+                          "Y":  282,
+                          "W":  241,
+                          "H":  73,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g5_c1",
+                          "X":  276,
+                          "Y":  277,
+                          "W":  246,
+                          "H":  82,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g5_c2",
+                          "X":  520,
+                          "Y":  936,
+                          "W":  243,
+                          "H":  79,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g5_c3",
+                          "X":  266,
+                          "Y":  984,
+                          "W":  243,
+                          "H":  79,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g6_c0",
+                          "X":  13,
+                          "Y":  1048,
+                          "W":  243,
+                          "H":  79,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g6_c1",
+                          "X":  786,
+                          "Y":  529,
+                          "W":  219,
+                          "H":  60,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g6_c2",
+                          "X":  794,
+                          "Y":  613,
+                          "W":  210,
+                          "H":  54,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g6_c3",
+                          "X":  784,
+                          "Y":  916,
+                          "W":  226,
+                          "H":  123,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g7_c0",
+                          "X":  14,
+                          "Y":  1144,
+                          "W":  191,
+                          "H":  35,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g7_c1",
+                          "X":  772,
+                          "Y":  1087,
+                          "W":  155,
+                          "H":  97,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g7_c2",
+                          "X":  270,
+                          "Y":  1169,
+                          "W":  199,
+                          "H":  76,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g7_c3",
+                          "X":  285,
+                          "Y":  1147,
+                          "W":  124,
+                          "H":  40,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g8_c0",
+                          "X":  842,
+                          "Y":  879,
+                          "W":  134,
+                          "H":  61,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_bottle_g8_c1",
+                          "X":  528,
+                          "Y":  1052,
+                          "W":  53,
+                          "H":  97,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_bottle_g8_c2",
+                          "X":  542,
+                          "Y":  1168,
+                          "W":  94,
+                          "H":  58,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_bottle_g8_c3",
+                          "X":  15,
+                          "Y":  1285,
+                          "W":  59,
+                          "H":  86,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_bottle_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_bottle.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_bottle_g9_c0",
+                          "X":  97,
+                          "Y":  1331,
+                          "W":  85,
+                          "H":  54,
+                          "Cell":  0
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g1_c0",
+                          "X":  719,
+                          "Y":  15,
+                          "W":  286,
+                          "H":  269,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g1_c1",
+                          "X":  401,
+                          "Y":  320,
+                          "W":  255,
+                          "H":  256,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g1_c2",
+                          "X":  713,
+                          "Y":  296,
+                          "W":  255,
+                          "H":  256,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g1_c3",
+                          "X":  518,
+                          "Y":  1096,
+                          "W":  224,
+                          "H":  205,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g2_c0",
+                          "X":  19,
+                          "Y":  1258,
+                          "W":  193,
+                          "H":  184,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g2_c1",
+                          "X":  12,
+                          "Y":  384,
+                          "W":  241,
+                          "H":  158,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g2_c2",
+                          "X":  669,
+                          "Y":  569,
+                          "W":  248,
+                          "H":  157,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g2_c3",
+                          "X":  632,
+                          "Y":  921,
+                          "W":  229,
+                          "H":  157,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g3_c0",
+                          "X":  12,
+                          "Y":  735,
+                          "W":  241,
+                          "H":  158,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g3_c1",
+                          "X":  12,
+                          "Y":  558,
+                          "W":  240,
+                          "H":  156,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g3_c2",
+                          "X":  665,
+                          "Y":  744,
+                          "W":  239,
+                          "H":  156,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g3_c3",
+                          "X":  382,
+                          "Y":  766,
+                          "W":  240,
+                          "H":  156,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g4_c0",
+                          "X":  13,
+                          "Y":  911,
+                          "W":  242,
+                          "H":  157,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g4_c1",
+                          "X":  407,
+                          "Y":  592,
+                          "W":  248,
+                          "H":  156,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g4_c2",
+                          "X":  266,
+                          "Y":  942,
+                          "W":  229,
+                          "H":  156,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g4_c3",
+                          "X":  13,
+                          "Y":  1087,
+                          "W":  231,
+                          "H":  157,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g5_c0",
+                          "X":  256,
+                          "Y":  1120,
+                          "W":  228,
+                          "H":  157,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g5_c1",
+                          "X":  883,
+                          "Y":  1056,
+                          "W":  129,
+                          "H":  122,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g5_c2",
+                          "X":  754,
+                          "Y":  1189,
+                          "W":  149,
+                          "H":  137,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g5_c3",
+                          "X":  275,
+                          "Y":  385,
+                          "W":  111,
+                          "H":  115,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g6_c0",
+                          "X":  226,
+                          "Y":  1290,
+                          "W":  129,
+                          "H":  129,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g6_c1",
+                          "X":  881,
+                          "Y":  913,
+                          "W":  134,
+                          "H":  130,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g6_c2",
+                          "X":  273,
+                          "Y":  516,
+                          "W":  116,
+                          "H":  118,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g6_c3",
+                          "X":  275,
+                          "Y":  644,
+                          "W":  97,
+                          "H":  95,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g7_c0",
+                          "X":  274,
+                          "Y":  752,
+                          "W":  91,
+                          "H":  87,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g7_c1",
+                          "X":  299,
+                          "Y":  194,
+                          "W":  92,
+                          "H":  69,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g7_c2",
+                          "X":  169,
+                          "Y":  284,
+                          "W":  54,
+                          "H":  82,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g7_c3",
+                          "X":  95,
+                          "Y":  15,
+                          "W":  66,
+                          "H":  80,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g8.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g8_c0",
+                          "X":  278,
+                          "Y":  16,
+                          "W":  66,
+                          "H":  70,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g8_c1",
+                          "X":  11,
+                          "Y":  200,
+                          "W":  87,
+                          "H":  61,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g8_c2",
+                          "X":  622,
+                          "Y":  129,
+                          "W":  80,
+                          "H":  42,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g8_c3",
+                          "X":  574,
+                          "Y":  248,
+                          "W":  56,
+                          "H":  62,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g9.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g9_c0",
+                          "X":  405,
+                          "Y":  99,
+                          "W":  72,
+                          "H":  44,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g9_c1",
+                          "X":  546,
+                          "Y":  14,
+                          "W":  43,
+                          "H":  63,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g9_c2",
+                          "X":  440,
+                          "Y":  238,
+                          "W":  47,
+                          "H":  71,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g9_c3",
+                          "X":  272,
+                          "Y":  142,
+                          "W":  66,
+                          "H":  35,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_hippocampus_g10.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_hippocampus.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_hippocampus_g10_c0",
+                          "X":  234,
+                          "Y":  239,
+                          "W":  45,
+                          "H":  50,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g10_c1",
+                          "X":  96,
+                          "Y":  118,
+                          "W":  58,
+                          "H":  36,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g10_c2",
+                          "X":  210,
+                          "Y":  48,
+                          "W":  35,
+                          "H":  51,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_hippocampus_g10_c3",
+                          "X":  124,
+                          "Y":  231,
+                          "W":  40,
+                          "H":  58,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g1_c0",
+                          "X":  12,
+                          "Y":  12,
+                          "W":  251,
+                          "H":  252,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g1_c1",
+                          "X":  275,
+                          "Y":  12,
+                          "W":  252,
+                          "H":  251,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g1_c2",
+                          "X":  8,
+                          "Y":  279,
+                          "W":  255,
+                          "H":  249,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g1_c3",
+                          "X":  272,
+                          "Y":  273,
+                          "W":  255,
+                          "H":  230,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g2_c0",
+                          "X":  536,
+                          "Y":  277,
+                          "W":  254,
+                          "H":  227,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g2_c1",
+                          "X":  536,
+                          "Y":  8,
+                          "W":  254,
+                          "H":  223,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g2_c2",
+                          "X":  800,
+                          "Y":  15,
+                          "W":  202,
+                          "H":  192,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g2_c3",
+                          "X":  263,
+                          "Y":  709,
+                          "W":  192,
+                          "H":  195,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g3_c0",
+                          "X":  48,
+                          "Y":  543,
+                          "W":  200,
+                          "H":  192,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g3_c1",
+                          "X":  15,
+                          "Y":  750,
+                          "W":  192,
+                          "H":  186,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g3_c2",
+                          "X":  536,
+                          "Y":  516,
+                          "W":  224,
+                          "H":  176,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g3_c3",
+                          "X":  311,
+                          "Y":  517,
+                          "W":  217,
+                          "H":  173,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g4_c0",
+                          "X":  800,
+                          "Y":  220,
+                          "W":  208,
+                          "H":  177,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g4_c1",
+                          "X":  800,
+                          "Y":  412,
+                          "W":  205,
+                          "H":  176,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g4_c2",
+                          "X":  768,
+                          "Y":  799,
+                          "W":  185,
+                          "H":  175,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g4_c3",
+                          "X":  798,
+                          "Y":  607,
+                          "W":  172,
+                          "H":  176,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g5_c0",
+                          "X":  775,
+                          "Y":  991,
+                          "W":  175,
+                          "H":  169,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g5_c1",
+                          "X":  223,
+                          "Y":  914,
+                          "W":  175,
+                          "H":  166,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g5_c2",
+                          "X":  515,
+                          "Y":  714,
+                          "W":  139,
+                          "H":  169,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g5_c3",
+                          "X":  670,
+                          "Y":  904,
+                          "W":  90,
+                          "H":  94,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g6_c0",
+                          "X":  469,
+                          "Y":  896,
+                          "W":  176,
+                          "H":  53,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g6_c1",
+                          "X":  688,
+                          "Y":  765,
+                          "W":  47,
+                          "H":  118,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g6_c2",
+                          "X":  971,
+                          "Y":  797,
+                          "W":  28,
+                          "H":  176,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g6_c3",
+                          "X":  554,
+                          "Y":  238,
+                          "W":  173,
+                          "H":  26,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_shit_g7.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_shit.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_shit_g7_c0",
+                          "X":  8,
+                          "Y":  561,
+                          "W":  26,
+                          "H":  170,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_shit_g7_c1",
+                          "X":  272,
+                          "Y":  533,
+                          "W":  27,
+                          "H":  159,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_shit_g7_c2",
+                          "X":  768,
+                          "Y":  624,
+                          "W":  25,
+                          "H":  157,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_shit_g7_c3",
+                          "X":  670,
+                          "Y":  709,
+                          "W":  33,
+                          "H":  85,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g1.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g1_c0",
+                          "X":  668,
+                          "Y":  12,
+                          "W":  251,
+                          "H":  251,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_snipe_g1_c1",
+                          "X":  403,
+                          "Y":  12,
+                          "W":  252,
+                          "H":  251,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_snipe_g1_c2",
+                          "X":  8,
+                          "Y":  376,
+                          "W":  256,
+                          "H":  256,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_snipe_g1_c3",
+                          "X":  400,
+                          "Y":  272,
+                          "W":  256,
+                          "H":  255,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g2.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g2_c0",
+                          "X":  8,
+                          "Y":  112,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_snipe_g2_c1",
+                          "X":  664,
+                          "Y":  272,
+                          "W":  256,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_snipe_g2_c2",
+                          "X":  8,
+                          "Y":  640,
+                          "W":  256,
+                          "H":  255,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_snipe_g2_c3",
+                          "X":  272,
+                          "Y":  536,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g3.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g3_c0",
+                          "X":  536,
+                          "Y":  536,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_snipe_g3_c1",
+                          "X":  8,
+                          "Y":  904,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_snipe_g3_c2",
+                          "X":  272,
+                          "Y":  800,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_snipe_g3_c3",
+                          "X":  536,
+                          "Y":  800,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g4.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g4_c0",
+                          "X":  8,
+                          "Y":  1168,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_snipe_g4_c1",
+                          "X":  272,
+                          "Y":  1064,
+                          "W":  255,
+                          "H":  255,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_snipe_g4_c2",
+                          "X":  15,
+                          "Y":  20,
+                          "W":  361,
+                          "H":  76,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_snipe_g4_c3",
+                          "X":  936,
+                          "Y":  13,
+                          "W":  56,
+                          "H":  240,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g5.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g5_c0",
+                          "X":  282,
+                          "Y":  189,
+                          "W":  42,
+                          "H":  210,
+                          "Cell":  0
+                      },
+                      {
+                          "Id":  "tower_snipe_g5_c1",
+                          "X":  346,
+                          "Y":  284,
+                          "W":  42,
+                          "H":  179,
+                          "Cell":  1
+                      },
+                      {
+                          "Id":  "tower_snipe_g5_c2",
+                          "X":  822,
+                          "Y":  560,
+                          "W":  97,
+                          "H":  95,
+                          "Cell":  2
+                      },
+                      {
+                          "Id":  "tower_snipe_g5_c3",
+                          "X":  350,
+                          "Y":  117,
+                          "W":  36,
+                          "H":  148,
+                          "Cell":  3
+                      }
+                  ]
+    },
+    {
+        "File":  "L3_tower_snipe_g6.png",
+        "Type":  "grid_2x2",
+        "Atlas":  "tower_snipe.png",
+        "AtlasW":  1024,
+        "AtlasH":  2048,
+        "Items":  [
+                      {
+                          "Id":  "tower_snipe_g6_c0",
+                          "X":  273,
+                          "Y":  112,
+                          "W":  59,
+                          "H":  59,
+                          "Cell":  0
+                      }
+                  ]
+    }
+]

@@ -1,0 +1,68 @@
+# Compilacion
+**/bin/*
+**/obj/
+.vs/
+*.user
+# Excepcion: ensamblado Release de PC ya probado (v1.0.3, sin la franja del HUD)
+!DemonDefencePC/bin/
+!DemonDefencePC/bin/Release/
+DemonDefencePC/bin/Release/*
+!DemonDefencePC/bin/Release/net8.0/
+DemonDefencePC/bin/Release/net8.0/*
+!DemonDefencePC/bin/Release/net8.0/win-x64/
+DemonDefencePC/bin/Release/net8.0/win-x64/*
+!DemonDefencePC/bin/Release/net8.0/win-x64/DemonDefence.dll
+
+# Instaladores y paquetes: van en GitHub Releases, no en el historial
+*.apk
+*.aab
+*.idsig
+*.zip
+# (carpeta de codigo, no un archivo comprimido)
+!**/ICSharpCode.SharpZipLib.Zip/
+/Release_v*/
+
+# Firmas y secretos
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.pem
+.env
+.env.*
+
+# Respaldos
+*.bak
+*_bak
+/RESPALDO*/
+/*-RESPALDO/
+
+# Copias de juego, diagnosticos y notas sueltas
+/Jugar/
+/out_*/
+/batch*.txt
+/para_gemini.txt
+/captura_*.jpg
+/DemonDefencePC/Gemini_Generated_Image_*
+SaveData/
+
+# Remasterizado: solo los scripts de ensamblado y sus plantillas.
+# Quedan fuera el perfil de navegador (sesion iniciada), el venv, las entradas y las salidas de los lotes.
+/REM_AUTO/*
+!/REM_AUTO/ensamblar_*.ps1
+!/REM_AUTO/lote*_layout.json
+
+# Herramientas: solo las propias (sin binarios de terceros)
+/Herramientas/gh/
+/Herramientas/realesrgan/
+
+# Logs y temporales
+*.log
+*.tmp
+*.lock
+Thumbs.db
+desktop.ini
+
+# Scripts con rutas locales de este PC
+/Herramientas/reensamblador/
+/poner_icono.ps1

@@ -1,0 +1,4 @@
+PAQUETE HD 4x (realesrgan-x4plus-anime, sprite por sprite)
+Texturas generadas: 87 (73 hojas de sprites + 14 sueltas)
+Sprites reescalados con IA: 1438
+Problemas: ninguno

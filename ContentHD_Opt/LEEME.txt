@@ -1,0 +1,33 @@
+﻿TEXTURAS HD / 4K PARA DEMON DEFENCE
+===================================
+
+Esta carpeta ya trae el paquete completo: las 87 texturas del juego (73 hojas de sprites y 14 texturas
+sueltas) reescaladas 4x con IA. Resumen y posibles incidencias en INFORME_HD.txt.
+Se activa en el juego en Opciones (F2) > Texturas HD.
+
+COMO SE GENERO (para rehacerlo o mejorarlo)
+-------------------------------------------
+Reescalador: realesrgan-ncnn-vulkan, modelo realesrgan-x4plus-anime, escala 4x.
+
+1. DemonDefence.exe --hd-prepare
+   Recorta cada sprite de su hoja (deshaciendo la rotacion del .plist), des-premultiplica el alfa,
+   extiende el color del borde 16 px hacia la zona transparente (evita halos negros), anade 16 px de
+   margen y separa la capa RGB y el canal alfa en HD_trabajo\in_rgb y HD_trabajo\in_alpha.
+
+2. realesrgan-ncnn-vulkan -i HD_trabajo\in_rgb   -o HD_trabajo\out_rgb   -n realesrgan-x4plus-anime -s 4 -f png
+   realesrgan-ncnn-vulkan -i HD_trabajo\in_alpha -o HD_trabajo\out_alpha -n realesrgan-x4plus-anime -s 4 -f png
+
+3. DemonDefence.exe --hd-assemble
+   Recombina RGB y alfa (con un suavizado muy fino del alfa), quita el margen, vuelve a rotar y coloca
+   cada sprite en (x*4, y*4) de un atlas de (ancho*4, alto*4). Escribe aqui los PNG y INFORME_HD.txt.
+
+4. DemonDefence.exe --hd-verify
+   Comprueba que estan los 87 PNG, que miden exactamente 4x el original y que se leen bien.
+
+NOTAS
+-----
+- Los PNG llevan alfa normal (sin premultiplicar); el juego lo premultiplica una sola vez al cargarlos.
+- Al cargar se generan mipmaps y se usa filtrado anisotropico 16x (opcion "Filtro de texturas: Suave").
+- La GPU admite como maximo 4096 px por lado (perfil HiDef). Los atlas de 1024 o menos se usan a 4x
+  completo; los de 2048 (que a 4x miden 8192) se reducen a 4096 al cargarlos, es decir, quedan a 2x.
+- Para cambiar una textura a mano: sustituye su PNG manteniendo exactamente el mismo tamano.

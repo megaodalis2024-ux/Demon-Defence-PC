@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Debe llamarse exactamente "cocos2d.Framework": los .xnb originales buscan el tipo en un ensamblado con este nombre. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>cocos2d.Framework</AssemblyName>
+    <RootNamespace>cocos2d.Framework</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+</Project>
