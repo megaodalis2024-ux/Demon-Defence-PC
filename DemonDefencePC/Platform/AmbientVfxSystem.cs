@@ -326,6 +326,11 @@ namespace DemonDefencePC
                     env *= 0.65f + 0.35f * (float)Math.Sin(p.Age * 9f + p.Phase);
                 else if (p.Kind == Kind.Mote)
                     env *= 0.7f + 0.3f * (float)Math.Sin(p.Age * 1.6f + p.Phase);
+                if (p.Kind != Kind.Mist) // el polvo brilla al cruzar la luz del mundo
+                {
+                    float lit = WorldAtmosphere.LightAt(new Vector2(p.X, p.Y));
+                    env *= p.Kind == Kind.Mote ? 0.45f + 1.35f * lit : 0.9f + 0.7f * lit;
+                }
                 float a = MathHelper.Clamp(p.Alpha * env, 0f, 1f);
                 if (a <= 0.01f) continue;
 

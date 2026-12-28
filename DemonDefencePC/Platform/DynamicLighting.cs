@@ -460,6 +460,15 @@ namespace DemonDefencePC
                 ParticleLighting.DrawUnits(app.basicEffect, app.GraphicsDevice, ModulateAddBlend);
         }
 
+        /// <summary>Haz de luna o sol sobre torres y enemigos (BattleBeamLayer).</summary>
+        internal static void DrawBeams()
+        {
+            if (!Enabled) return;
+            CCApplication app = CCApplication.sharedApplication();
+            using (new DrawScope(app.basicEffect, app.GraphicsDevice))
+                WorldAtmosphere.DrawBeams(app.basicEffect, app.GraphicsDevice);
+        }
+
         private static Color Scaled(Color c, float k)
         {
             Vector3 v = c.ToVector3() * k;
@@ -509,9 +518,9 @@ namespace DemonDefencePC
                 }
                 FlushDiscs(fx, gd, s_radial);
 
-                // Haz de luna o sol y penumbra del mundo. Despues de las luces de las torres (funde hacia su color y frena
-                // lo que ya brilla) y antes del mapa de proyectiles y explosiones, que lucen encima sin atenuarse.
-                WorldAtmosphere.DrawGround(fx, gd);
+                // Sombras de nubes y mancha de luna o sol. Despues de las luces de las torres y antes del mapa de
+                // proyectiles y explosiones, que lucen encima sin atenuarse.
+                WorldAtmosphere.DrawGround(fx, gd, ModulateAddBlend);
 
                 // 5) Mapa de luz de proyectiles, explosiones y particulas.
                 ParticleLighting.DrawGround(fx, gd, ModulateAddBlend, AddBlend);
@@ -674,6 +683,12 @@ namespace DemonDefence
             if (!DemonDefencePC.DynamicLighting.Enabled || parent == null) return;
             DemonDefencePC.DynamicLighting.DrawGround(parent);
         }
+    }
+
+    /// <summary>Haz de luz del mundo: encima de torres y enemigos, debajo de las particulas y del HUD.</summary>
+    internal class BattleBeamLayer : CCNode
+    {
+        public override void draw() => DemonDefencePC.DynamicLighting.DrawBeams();
     }
 
     /// <summary>Encima de torres y enemigos, por debajo del selector de torres y del HUD.</summary>

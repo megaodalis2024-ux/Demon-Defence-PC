@@ -211,6 +211,7 @@ public class Game1 : Game
 		DemonDefencePC.UpdateChecker.StartBackgroundCheck(); // una sola peticion a GitHub, en segundo plano
 		DemonDefencePC.PcInput.Init(this);
 		DemonDefencePC.PcToast.Init(this);
+		DemonDefencePC.WorldAtmosphere.LoadContent(GraphicsDevice);
 		// "DemonDefence.exe --export-textures": vuelca las texturas originales a PNG para reescalarlas.
 		if (Array.Exists(Environment.GetCommandLineArgs(), a => a.Equals("--export-textures", StringComparison.OrdinalIgnoreCase)))
 		{

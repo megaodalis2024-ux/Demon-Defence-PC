@@ -279,6 +279,7 @@ internal class BattleScene : CCLayer
 		addChild(new BattleContactAoLayer(), zOrderPath + 1);
 		addChild(new VfxShadowLayer(), zOrderPath + 1);
 		addChild(new BattleUnitLightLayer(), zorderTowerSelecter - 3);
+		addChild(new BattleBeamLayer(), zorderTowerSelecter - 3);
 		addChild(new VfxLayer(), zorderTowerSelecter - 2);
 		addChild(new BattleGlowLayer(), zorderTowerSelecter - 1);
 		createTopBar();
