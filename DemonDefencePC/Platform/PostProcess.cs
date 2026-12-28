@@ -103,17 +103,43 @@ namespace DemonDefencePC
                 Blur(gd, sb, s_blurB, s_blurA, 2.6f);
         }
 
+        /// <summary>True si el resplandor de este frame ya se sumo al mundo, por debajo del HUD.</summary>
+        public static bool WorldBloomDone;
+        private static SpriteBatch s_sb;
+
+        /// <summary>Resplandor de la batalla: se suma al mundo ya dibujado ANTES del selector de torres y del HUD, que
+        /// quedan nitidos por encima. En los menus se sigue aplicando al final del frame.</summary>
+        public static void ApplyWorldBloom()
+        {
+            if (!DisplayManager.Settings.Bloom || DisplayManager.CurrentSceneTarget == null) return;
+            GraphicsDevice gd = cocos2d.CCApplication.sharedApplication().GraphicsDevice;
+            s_sb ??= new SpriteBatch(gd);
+            RenderTarget2D scene = DisplayManager.FinishWithoutMsaa(gd, s_sb);
+            PrepareBloom(gd, s_sb, scene);
+            gd.SetRenderTarget(scene);
+            AddBloom(s_sb, new Rectangle(0, 0, scene.Width, scene.Height));
+            // Estados que espera cocos2d para seguir dibujando.
+            gd.BlendState = BlendState.AlphaBlend;
+            gd.DepthStencilState = DepthStencilState.None;
+            gd.RasterizerState = RasterizerState.CullNone;
+            gd.SamplerStates[0] = DisplayManager.SceneSampler;
+            WorldBloomDone = true;
+        }
+
+        private static void AddBloom(SpriteBatch sb, Rectangle destination)
+        {
+            if (s_quarter == null || s_quarter.IsDisposed) return;
+            sb.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
+            sb.Draw(s_quarter, destination, Color.White * BloomTightIntensity);
+            if (s_blurA != null && !s_blurA.IsDisposed)
+                sb.Draw(s_blurA, destination, Color.White * BloomWideIntensity);
+            sb.End();
+        }
+
         /// <summary>Suma el resplandor realista (doble radio) y aplica la vineta calibrada sin lavar el contraste 2.5D.</summary>
         public static void Composite(GraphicsDevice gd, SpriteBatch sb, Rectangle destination)
         {
-            if (s_quarter != null && !s_quarter.IsDisposed)
-            {
-                sb.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
-                sb.Draw(s_quarter, destination, Color.White * BloomTightIntensity);
-                if (s_blurA != null && !s_blurA.IsDisposed)
-                    sb.Draw(s_blurA, destination, Color.White * BloomWideIntensity);
-                sb.End();
-            }
+            if (!WorldBloomDone) AddBloom(sb, destination);
             EnsureVignette(gd);
             // En 2.5D con overscan se atenua para enmarcar solo los bordes exteriores sin oscurecer el tablero jugable.
             float vigAlpha = DisplayManager.Overscan ? 0.65f : 1.0f;

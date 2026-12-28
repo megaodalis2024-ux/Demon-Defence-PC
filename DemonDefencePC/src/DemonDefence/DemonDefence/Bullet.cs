@@ -23,6 +23,11 @@ internal class Bullet : CCNode
 
 	public CCPoint tarPos;
 
+	// PC: solo para dibujar la estela de particulas; la logica del juego no los usa.
+	internal Microsoft.Xna.Framework.Vector2 pcTrailPos;
+	internal float pcTrailAcc;
+	internal bool pcTrailReady;
+
 	public virtual bool init()
 	{
 		sprite = null;

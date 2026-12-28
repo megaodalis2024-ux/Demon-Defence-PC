@@ -16,6 +16,8 @@ namespace DemonDefencePC
     {
         private const int MaxWaves = 12;
         private const int Segments = 24;
+        /// <summary>Alto de la barra superior (unidades logicas): ahi no se deforma nada.</summary>
+        private const float HudHeight = 46f;
 
         private struct Wave
         {
@@ -155,7 +157,7 @@ namespace DemonDefencePC
                 float dispPx = wave.Strength * fade * sx;
                 float crestAlpha = MathHelper.Clamp(0.82f * fade, 0f, 0.85f);
                 Color colZero = new Color(0f, 0f, 0f, 0f);
-                Color colCrest = new Color(crestAlpha, crestAlpha, crestAlpha, crestAlpha);
+                float hudBottom = gameRect.Y + HudHeight * sy; // la onda se apaga antes de tocar la barra superior
 
                 for (int i = 0; i <= Segments; i++)
                 {
@@ -184,6 +186,8 @@ namespace DemonDefencePC
                         MathHelper.Clamp((x2 - destination.X) * invDestW, 0.001f, 0.999f),
                         MathHelper.Clamp((y2 - destination.Y) * invDestH, 0.001f, 0.999f));
 
+                    float ca = crestAlpha * MathHelper.Clamp((y2 - hudBottom) / (14f * sy), 0f, 1f);
+                    var colCrest = new Color(ca, ca, ca, ca);
                     int v = i * 3;
                     s_verts[v + 0] = new VertexPositionColorTexture(new Vector3(x0, y0, 0f), colZero, uv0);
                     s_verts[v + 1] = new VertexPositionColorTexture(new Vector3(x1, y1, 0f), colCrest, uv1);

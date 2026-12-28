@@ -82,7 +82,7 @@ namespace DemonDefencePC
             s_lines[5].Append($"Entorno bordes: {BorderName()}   Camara: {CameraName()}");
             s_lines[6].Append($"Overscan 2.5D: {(DisplayManager.Overscan ? "SI" : "no")}   escena {d.Width}x{d.Height}, tablero {g.Width}x{g.Height}");
             s_lines[7].Append($"Area visible X {v.X:F0}..{v.Z:F0}  Y {v.Y:F0}..{v.W:F0}");
-            s_lines[8].Append($"Particulas ambientales: {VfxParticleSystem.AmbientCount}");
+            s_lines[8].Append($"Particulas: {VfxParticleSystem.ActiveCount}/{VfxParticleSystem.MaxActive}  (ambiente {VfxParticleSystem.AmbientCount})   Luces: {ParticleLighting.LightCount}/{ParticleLighting.MaxLights}");
             int mb = MotionBlur.LastCount + VfxParticleSystem.StretchedCount;
             s_lines[9].Append($"MotionBlurObjs: {mb}  (sprites {MotionBlur.LastCount} + chispas {VfxParticleSystem.StretchedCount})");
             s_colors[9] = mb > 0 ? Good : Color.White;

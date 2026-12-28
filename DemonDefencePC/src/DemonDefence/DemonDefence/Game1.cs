@@ -69,7 +69,12 @@ public class Game1 : Game
 		DemonDefencePC.Camera25D.LightLayerZOrder = BattleScene.zOrderPath + 1;
 		DemonDefencePC.Camera25D.Backdrop = () => BattleScene.current?.pcBackdrop;
 		// Profundidad de campo: se aplica al RenderTarget del mundo antes del selector, el HUD y los menus.
-		DemonDefencePC.Camera25D.WorldFinished = DemonDefencePC.DepthOfField.Apply;
+		// El resplandor (bloom) tambien va aqui: asi nunca se suma encima del HUD, los botones ni los textos.
+		DemonDefencePC.Camera25D.WorldFinished = () =>
+		{
+			DemonDefencePC.DepthOfField.Apply();
+			DemonDefencePC.PostProcess.ApplyWorldBloom();
+		};
 		DemonDefencePC.PcInput.TogglePause = PcTogglePause;
 		DemonDefencePC.PcInput.SetSpeed = PcSetSpeed;
 		DemonDefencePC.PcInput.RightClick = PcRightClick;

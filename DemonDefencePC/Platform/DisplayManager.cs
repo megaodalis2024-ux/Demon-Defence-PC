@@ -366,6 +366,7 @@ namespace DemonDefencePC
             UpdateLayout();
             EnsureSceneTarget(gd);
             s_finishTarget = null;
+            PostProcess.WorldBloomDone = false;
             gd.SetRenderTarget(s_sceneTarget);
             gd.Clear(Color.Black);
             // cocos2d no fija estos estados: usa los que deja el ultimo SpriteBatch.
@@ -385,7 +386,8 @@ namespace DemonDefencePC
             s_finishTarget = null;
             bool post = Settings.Bloom;
             // El bloom se calcula en sus propios RenderTargets antes de volver al backbuffer.
-            if (post) PostProcess.PrepareBloom(gd, spriteBatch, scene);
+            // En batalla ya se aplico al mundo, por debajo del HUD (PostProcess.ApplyWorldBloom).
+            if (post && !PostProcess.WorldBloomDone) PostProcess.PrepareBloom(gd, spriteBatch, scene);
             gd.SetRenderTarget(null);
             gd.Clear(Color.Black);
             // Sin supersampling el RenderTarget tiene el tamano exacto del destino: copia 1:1 sin reescalar.

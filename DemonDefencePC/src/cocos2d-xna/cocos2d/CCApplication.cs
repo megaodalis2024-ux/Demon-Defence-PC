@@ -147,6 +147,8 @@ public abstract class CCApplication : DrawableGameComponent
 		//IL_0029: Unknown result type (might be due to invalid IL or missing references)
 		// PC: cocos2d dibuja en un RenderTarget del tamano del area de juego en pantalla.
 		// Sus matrices trabajan en 800x480 logicos, asi que el resultado sale a alta resolucion sin tocar la logica.
+		// El mapa de luz de las particulas se pinta antes, en su propio RenderTarget.
+		DemonDefencePC.ParticleLighting.BuildMap(base.GraphicsDevice);
 		DemonDefencePC.DisplayManager.BeginScene(base.GraphicsDevice);
 		basicEffect.View = viewMatrix;
 		basicEffect.World = worldMatrix;

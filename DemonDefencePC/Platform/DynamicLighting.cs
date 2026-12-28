@@ -12,7 +12,10 @@
 //        |
 //   [ Selector de torres y HUD ]  sin tocar
 //
-// No usa RenderTargets ni shaders compilados: todo se dibuja en coordenadas del tablero con el mismo
+// Las luces que se mueven (proyectiles, explosiones, particulas) se acumulan aparte en el mapa de luz de
+// ParticleLighting.cs y se combinan aqui con el suelo y con las unidades.
+//
+// No usa shaders compilados: todo se dibuja en coordenadas del tablero con el mismo
 // BasicEffect de cocos2d, asi que en modo 2.5D la luz se inclina junto con el suelo.
 using System;
 using System.Collections.Generic;
@@ -33,6 +36,8 @@ namespace DemonDefencePC
         /// <summary>Si orienta las sombras de lo que tiene cerca (torres y diamantes; los proyectiles no,
         /// para que las sombras no tiemblen con cada disparo).</summary>
         public bool CastsShadows;
+        /// <summary>Proyectiles, disparos y explosiones: su luz sobre el suelo va en el mapa de ParticleLighting.</summary>
+        public bool Dynamic;
         private float m_phase;
 
         public PointLight2D(Vector2 pos, Color col, float radius, float intensity = 1f, bool pulsates = false, float phase = 0f)
@@ -45,6 +50,7 @@ namespace DemonDefencePC
         {
             Position = pos; LightColor = col; Radius = radius; Intensity = intensity; Pulsates = pulsates; m_phase = phase;
             CastsShadows = false;
+            Dynamic = false;
         }
 
         public float CurrentIntensity(double time) =>
@@ -82,9 +88,26 @@ namespace DemonDefencePC
             new Vector3(0.58f, 0.56f, 0.52f), // 9 Ruinas mayas (piedra crepuscular)
         };
 
+        // ---- contraste ambiental: noche mas profunda para que el fuego, los rayos y las explosiones destaquen ----
+        /// <summary>Cuanto se oscurece el escenario en un mundo nocturno (0 = sin cambio, 0,3 = muy oscuro).</summary>
+        public const float AmbientDarkening = 0.20f;
+        /// <summary>Parte de ese oscurecimiento que reciben torres y enemigos (poca: tienen que leerse bien).</summary>
+        public const float AmbientDarkeningUnits = 0.35f;
+        /// <summary>Tono frio que se mezcla con el ambiente segun lo nocturno que sea el mundo.</summary>
+        public static readonly Vector3 NightTint = new Vector3(0.93f, 0.97f, 1.06f);
+
+        // Cuanta "noche" tiene cada mundo (0 = pleno dia, 1 = noche cerrada).
+        private static readonly float[] ThemeNight = { 1f, 0.7f, 1f, 0.9f, 0.75f, 0.6f, 0.7f, 1f, 0.35f, 0.6f };
+        private static readonly Vector3 BaseSpriteAmbient = new Vector3(0.84f, 0.86f, 0.96f);
+
         public static void ConfigureTheme(int themeId)
         {
-            GroundAmbient = ThemeGroundAmbients[Math.Clamp(themeId, 0, ThemeGroundAmbients.Length - 1)];
+            int i = Math.Clamp(themeId, 0, ThemeGroundAmbients.Length - 1);
+            float night = ThemeNight[i];
+            // El mundo de lava (3) conserva su tono calido: solo se oscurece.
+            Vector3 tint = i == 3 ? Vector3.One : Vector3.Lerp(Vector3.One, NightTint, night);
+            GroundAmbient = ThemeGroundAmbients[i] * tint * (1f - AmbientDarkening * night);
+            SpriteAmbient = BaseSpriteAmbient * (1f - AmbientDarkening * AmbientDarkeningUnits * night);
         }
 
         public static bool Enabled => DisplayManager.Settings.DynamicLighting && DisplayManager.Settings.LightingLevel > 0;
@@ -121,13 +144,13 @@ namespace DemonDefencePC
             new Color(110, 255, 90),   // 1  botella
             new Color(200, 150, 70),   // 2
             new Color(255, 215, 130),  // 3  francotirador
-            new Color(100, 200, 255),  // 4  rayo
+            new Color(105, 235, 235),  // 4  tornado
             new Color(255, 90, 80),    // 5  potenciador de ataque
             new Color(255, 230, 150),  // 6  flechas
             new Color(110, 205, 255),  // 7  estrella de hielo
-            new Color(130, 150, 255),  // 8  bola
+            new Color(150, 185, 255),  // 8  rayo
             new Color(255, 190, 80),   // 9  hucha
-            new Color(255, 240, 130),  // 10 estrella
+            new Color(255, 205, 95),   // 10 girasol (bolas de fuego)
             new Color(255, 100, 205),  // 11 dado
             new Color(100, 255, 180),  // 12 ovni
             new Color(255, 140, 50),   // 13 cohete
@@ -178,8 +201,13 @@ namespace DemonDefencePC
                         break;
                     }
                     case Bullet b when b.sprite != null && b.sprite.visible:
-                        Lights.Add(RentLight(Center(b.sprite), ColorForTower(b.towerID), 58f, 1.35f));
+                    {
+                        VfxParticleSystem.BulletLight(b, time, out Color bc, out float br, out float bi);
+                        PointLight2D bl = RentLight(Center(b.sprite), bc, br, bi);
+                        bl.Dynamic = true;
+                        Lights.Add(bl);
                         break;
+                    }
                 }
             }
             for (int i = s_diamonds.Count - 1; i >= 0; i--)
@@ -219,7 +247,7 @@ namespace DemonDefencePC
                 }
             }
             for (int i = 0; i < n; i++)
-                if (s_crowd[i] > 0f) Lights[i].Intensity /= 1f + CrowdCompression * s_crowd[i];
+                if (s_crowd[i] > 0f) Lights[i].Intensity /= 1f + (Lights[i].Dynamic ? DynamicCompression : CrowdCompression) * s_crowd[i];
 
             // Torres apiladas: si una torre comparte suelo con 2 o mas torres (3 juntas), su luz baja un 11 % para
             // que el suelo bajo un grupo de torres de cristal conserve el cian sin llegar a blanco puro.
@@ -246,6 +274,8 @@ namespace DemonDefencePC
         /// <summary>Compresion por luces solapadas: luz / (1 + luzVecina x 0,15). Con 0,45 cuatro torres juntas
         /// perdian mas de la mitad de su luz (y los proyectiles en vuelo restaban aun mas): eso la "apagaba".</summary>
         public const float CrowdCompression = 0.15f;
+        /// <summary>Lo mismo para proyectiles y explosiones: en una oleada grande se juntan decenas en el mismo sitio.</summary>
+        public const float DynamicCompression = 0.55f;
 
         private static readonly float[] s_crowd = new float[256];
 
@@ -263,7 +293,7 @@ namespace DemonDefencePC
             return l;
         }
 
-        private static Vector2 Center(CCSprite s)
+        internal static Vector2 Center(CCSprite s)
         {
             CCSize size = s.contentSize;
             Matrix m = s.nodeToWorldMatrix(); // sin asignaciones (antes: un CCAffineTransform por antepasado)
@@ -393,7 +423,7 @@ namespace DemonDefencePC
             }
         }
 
-        private static void Quad(BasicEffect fx, GraphicsDevice gd, Texture2D tex, float x0, float y0, float x1, float y1, Color c)
+        internal static void Quad(BasicEffect fx, GraphicsDevice gd, Texture2D tex, float x0, float y0, float x1, float y1, Color c)
         {
             s_quad[0] = new VertexPositionColorTexture(new Vector3(x0, y0, 0f), c, new Vector2(0f, 1f));
             s_quad[1] = new VertexPositionColorTexture(new Vector3(x1, y0, 0f), c, new Vector2(1f, 1f));
@@ -407,6 +437,21 @@ namespace DemonDefencePC
             }
         }
 
+        /// <summary>Textura radial blanca con caida suave (la comparte el mapa de luz de las particulas).</summary>
+        internal static Texture2D RadialTexture(GraphicsDevice gd) { EnsureTextures(gd); return s_radial; }
+
+        /// <summary>True si las luces de este frame ya se recogieron al construir el mapa de luz.</summary>
+        internal static bool LightsCollected;
+
+        /// <summary>Luz de proyectiles, explosiones y particulas sobre torres y enemigos (BattleUnitLightLayer).</summary>
+        internal static void DrawUnitLight()
+        {
+            if (!Enabled || !ParticleLighting.Ready) return;
+            CCApplication app = CCApplication.sharedApplication();
+            using (new DrawScope(app.basicEffect, app.GraphicsDevice))
+                ParticleLighting.DrawUnits(app.basicEffect, app.GraphicsDevice, ModulateAddBlend);
+        }
+
         private static Color Scaled(Color c, float k)
         {
             Vector3 v = c.ToVector3() * k;
@@ -416,7 +461,9 @@ namespace DemonDefencePC
         /// <summary>Paso del suelo: ambiente multiplicado + luces que rebotan con el color del suelo.</summary>
         internal static void DrawGround(CCNode board)
         {
-            CollectLights(board);
+            if (!LightsCollected) CollectLights(board);
+            LightsCollected = false;
+            bool map = ParticleLighting.Ready; // con mapa, las luces dinamicas ya van dentro de el
             CCApplication app = CCApplication.sharedApplication();
             GraphicsDevice gd = app.GraphicsDevice;
             EnsureTextures(gd);
@@ -438,7 +485,7 @@ namespace DemonDefencePC
                 float k = (GroundLightStrength * lScale) / Math.Max(0.2f, (GroundAmbient.X + GroundAmbient.Y + GroundAmbient.Z) / 3f);
                 BeginDiscs();
                 foreach (PointLight2D l in Lights)
-                    AddDisc(l.Position.X, l.Position.Y, l.Radius, Scaled(l.LightColor, l.Intensity * k * 0.5f));
+                    if (!map || !l.Dynamic) AddDisc(l.Position.X, l.Position.Y, l.Radius, Scaled(l.LightColor, l.Intensity * k * 0.5f));
                 FlushDiscs(fx, gd, s_radial);
 
                 // 3) Un poco de luz pura, para que se vea tambien sobre zonas muy oscuras, y 4) nucleo caliente (el
@@ -446,12 +493,16 @@ namespace DemonDefencePC
                 gd.BlendState = AddBlend;
                 BeginDiscs();
                 foreach (PointLight2D l in Lights)
-                    AddDisc(l.Position.X, l.Position.Y, l.Radius, Scaled(l.LightColor, l.Intensity * GroundGlowStrength * lScale));
+                    if (!map || !l.Dynamic) AddDisc(l.Position.X, l.Position.Y, l.Radius, Scaled(l.LightColor, l.Intensity * GroundGlowStrength * lScale));
                 foreach (PointLight2D l in Lights)
                 {
+                    if (map && l.Dynamic) continue;
                     if (HotCore(l, k, out float r, out Color core)) AddDisc(l.Position.X, l.Position.Y, r, core);
                 }
                 FlushDiscs(fx, gd, s_radial);
+
+                // 5) Mapa de luz de proyectiles, explosiones y particulas.
+                ParticleLighting.DrawGround(fx, gd, ModulateAddBlend, AddBlend);
             }
             TintActive = true;
         }

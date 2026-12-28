@@ -1,6 +1,7 @@
 ﻿// Particulas de disparo, impacto y muerte con fisica 3D sobre el plano 2.5D (opcion "Particulas VFX").
 //
 //  - Pool preasignado de 4000 structs, vertices e indices tambien preasignados: cero asignaciones por frame.
+//    El tope real de particulas vivas (MaxActive) depende de la calidad; ver VfxElementEffects.cs.
 //  - Cada particula vive en (X, Y, Z): X/Y sobre el tablero, Z = altura sobre el suelo. Se dibuja elevada en
 //    (X, Y + Z) (en coordenadas GL del tablero, Y hacia arriba) y, en Ultra, proyecta una sombra suave en (X, Y).
 //  - Gravedad en Z, arrastre del aire, rotacion, tamano/opacidad por curva de vida y rebote al tocar el suelo
@@ -19,15 +20,16 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace DemonDefencePC
 {
-    public enum VfxElement { Metal, Fire, Explosive, Ice, Electric, Energy, Water, Poison, Mud, Wood, Gold, Dark, Bone }
+    public enum VfxElement { Metal, Fire, Explosive, Ice, Electric, Energy, Water, Poison, Mud, Wood, Gold, Dark, Bone, Wind }
 
-    public static class VfxParticleSystem
+    public static partial class VfxParticleSystem
     {
         public const int Capacity = 4000;
 
         // ---- celdas del atlas (4x4 de 128 px) ----
         private const int CellSmoke0 = 0, CellSmoke1 = 1, CellSmoke2 = 2, CellGlow = 3, CellSpark = 4, CellRing = 5,
-            CellMuzzle = 6, CellShard = 7, CellCrystal = 8, CellEmber = 9, CellDrop = 10, CellShard2 = 11;
+            CellMuzzle = 6, CellShard = 7, CellCrystal = 8, CellEmber = 9, CellDrop = 10, CellShard2 = 11,
+            CellStar = 12, CellFlame = 13, CellCount = 14;
 
         [Flags]
         private enum PF : ushort
@@ -44,6 +46,10 @@ namespace DemonDefencePC
             Twinkle = 256,  // parpadeo suave (luciernagas, estrellas, polen)
             Settle = 512,   // al tocar el suelo se posa y se desvanece (nieve, hojas)
             Sway = 1024,    // vaiven lateral (hojas, petalos, burbujas)
+            Swirl = 2048,   // gira en espiral alrededor de un eje que avanza (tornado)
+            Core = 4096,    // nucleo blanco + halo difuminado alrededor
+            Lit = 8192,     // humo iluminado por dentro (color Heat al nacer)
+            Trail = 16384,  // va soltando chispas secundarias
         }
 
         public enum AmbientKind { None, Fireflies, Snow, LeavesPollen, Sand, Embers, Bubbles, Stars, SeaSpray, Petals, Dust }
@@ -85,6 +91,10 @@ namespace DemonDefencePC
             public Color C0, C1;
             public byte Cell;
             public PF Flags;
+            public float LightR, LightI;      // luz que proyecta en el mapa de ParticleLighting (0 = ninguna)
+            public Color Heat;                // brillo interior del humo (PF.Lit)
+            public Vector2 Anchor, Drift;     // PF.Swirl: eje de giro y su avance
+            public float Ang, Omega, Rad, RadVel, TrailAcc;
         }
 
         private struct Flash
@@ -96,10 +106,10 @@ namespace DemonDefencePC
 
         private static readonly Particle[] s_p = new Particle[Capacity];
         private static int s_count;
-        private static readonly VertexPositionColorTexture[] s_verts = new VertexPositionColorTexture[Capacity * 4];
+        private static readonly VertexPositionColorTexture[] s_verts = new VertexPositionColorTexture[MaxQuads * 4];
         private static readonly VertexPositionColorTexture[] s_shadowVerts = new VertexPositionColorTexture[Capacity * 4];
         private static readonly short[] s_indices = BuildIndices();
-        private static readonly Flash[] s_flashes = new Flash[48];
+        private static readonly Flash[] s_flashes = new Flash[80];
         private static int s_flashCount;
         private static readonly Random s_rng = new Random(20261218);
         private static Texture2D s_atlas;
@@ -124,14 +134,14 @@ namespace DemonDefencePC
         public static VfxQuality Quality => DisplayManager.Settings.VfxParticles;
         public static bool Enabled => Quality != VfxQuality.Classic && DisplayManager.Settings.ParticleLevel > 0;
         private static bool Ultra => Quality == VfxQuality.Ultra;
-        private static float CountScale => (Ultra ? 1f : 0.55f) * DisplayManager.Settings.ParticleScale;
+        private static float CountScale => (Ultra ? 1f : 0.55f) * DisplayManager.Settings.ParticleScale * LoadScale;
 
         public static int ActiveCount => s_count;
 
         private static short[] BuildIndices()
         {
-            var idx = new short[Capacity * 6];
-            for (int i = 0; i < Capacity; i++)
+            var idx = new short[MaxQuads * 6];
+            for (int i = 0; i < MaxQuads; i++)
             {
                 int v = i * 4, k = i * 6;
                 idx[k] = (short)v; idx[k + 1] = (short)(v + 1); idx[k + 2] = (short)(v + 2);
@@ -176,7 +186,7 @@ namespace DemonDefencePC
 
         private static void SpawnAmbient()
         {
-            int i = New(); if (i < 0) return;
+            int i = New(PrioLow); if (i < 0) return;
             ref Particle p = ref s_p[i];
             Vector2 g = AmbientSpot();
             p.Flags = PF.Ambient;
@@ -259,7 +269,7 @@ namespace DemonDefencePC
         }
 
         private static bool IsCool(VfxElement e) =>
-            e == VfxElement.Energy || e == VfxElement.Ice || e == VfxElement.Electric || e == VfxElement.Water || e == VfxElement.Gold || e == VfxElement.Dark;
+            e == VfxElement.Energy || e == VfxElement.Ice || e == VfxElement.Electric || e == VfxElement.Water || e == VfxElement.Gold || e == VfxElement.Dark || e == VfxElement.Wind;
 
         // ================================================================== ganchos del juego
 
@@ -270,16 +280,17 @@ namespace DemonDefencePC
                 case 1: case 14: return VfxElement.Poison;
                 case 2: return VfxElement.Mud;
                 case 3: return VfxElement.Metal;
-                case 4: return VfxElement.Electric;
+                case 4: return VfxElement.Wind;                       // tornados
+                case 8: case 18: return VfxElement.Electric;          // rayo continuo
                 case 6: return VfxElement.Wood;
                 case 7: return VfxElement.Ice;
-                case 9: case 10: return VfxElement.Gold;
+                case 9: return VfxElement.Gold;
                 case 13: case 15: return VfxElement.Explosive;
                 case 16: return VfxElement.Water;
-                case 17: return VfxElement.Fire;
+                case 10: case 17: return VfxElement.Fire;             // bolas de fuego del girasol y farol
                 case 19: case 20: return VfxElement.Dark;
                 case 21: return VfxElement.Bone;
-                default: return VfxElement.Energy; // 5, 8, 11, 12, 18
+                default: return VfxElement.Energy; // 5, 11, 12
             }
         }
 
@@ -382,24 +393,27 @@ namespace DemonDefencePC
             return new Vector3((float)Math.Cos(a) * s, (float)Math.Sin(a) * s * 0.8f, R(upMin, upMax));
         }
 
-        private static int New()
+        private static int New(int prio = PrioNormal)
         {
-            if (s_count >= Capacity) return -1;
+            // Tope por importancia: con la pantalla llena se pierden antes las estelas que los destellos.
+            int max = MaxActive;
+            if (s_count >= (prio == PrioKey ? Math.Min(Capacity, max + KeyReserve) : prio == PrioLow ? max * 7 / 10 : max)) return -1;
             s_p[s_count] = default;
             return s_count++;
         }
 
         private static void Glow(Vector3 pos, float size0, float size1, float life, Color c0, Color c1, float alpha = 1f)
         {
-            int i = New(); if (i < 0) return;
+            int i = New(PrioKey); if (i < 0) return;
             ref Particle p = ref s_p[i];
             p.Pos = pos; p.Life = life; p.Size0 = size0; p.Size1 = size1; p.Alpha = alpha;
-            p.C0 = c0; p.C1 = c1; p.Cell = CellGlow; p.Flags = PF.Additive;
+            p.C0 = c0; p.C1 = c1; p.Cell = CellGlow; p.Flags = PF.Additive | PF.Core;
+            p.LightR = size1 * 1.5f; p.LightI = 0.4f * alpha;
         }
 
         private static void Ring(Vector2 ground, float size0, float size1, float life, Color c, float alpha)
         {
-            int i = New(); if (i < 0) return;
+            int i = New(PrioKey); if (i < 0) return;
             ref Particle p = ref s_p[i];
             p.Pos = V3(ground, 0f); p.Life = life; p.Size0 = size0; p.Size1 = size1; p.Alpha = alpha;
             p.C0 = Color.White; p.C1 = c; p.Cell = CellRing; p.Flags = PF.Additive | PF.Ground;
@@ -423,6 +437,7 @@ namespace DemonDefencePC
                 if (cool) p.Flags |= PF.Cool;
                 else if (tint.HasValue) { p.C0 = Color.White; p.C1 = tint.Value; }
                 else p.Flags |= PF.Thermal;
+                Sparkle(ref p, k);
             }
         }
 
@@ -441,6 +456,7 @@ namespace DemonDefencePC
                 p.Alpha = 1f; p.Stretch = SparkStretch; p.Cell = CellSpark;
                 p.Flags = PF.Additive | PF.Bounce | (cool ? PF.Cool : PF.Thermal) | (Ultra ? PF.Shadow : PF.None);
                 p.Restitution = SparkRestitution; p.Friction = 0.78f;
+                Sparkle(ref p, k);
             }
         }
 
@@ -456,7 +472,7 @@ namespace DemonDefencePC
         /// <summary>Fogonazo direccional (cono con rayos y nucleo blanco) en la boca de la torre.</summary>
         private static void MuzzleFlash(Vector3 pos, float ang, Color tint, float length, float width, float life)
         {
-            int i = New(); if (i < 0) return;
+            int i = New(PrioKey); if (i < 0) return;
             ref Particle p = ref s_p[i];
             p.Pos = pos; p.Rot = ang; p.Length = length;
             p.Size0 = width; p.Size1 = width * 1.3f; p.Life = life; p.Alpha = 1f;
@@ -472,9 +488,10 @@ namespace DemonDefencePC
                 ref Particle p = ref s_p[i];
                 p.Pos = pos; p.Vel = Burst(30f, 120f, 60f, 190f);
                 p.Gravity = 260f; p.Drag = 0.9f;
-                p.Life = life * R(0.7f, 1.3f); p.Size0 = R(1.8f, 3f); p.Size1 = p.Size0 * 0.6f;
+                p.Life = life * R(0.7f, 1.3f); p.Size0 = R(2.6f, 4.2f); p.Size1 = p.Size0 * 0.25f;
+                p.LightR = 17f; p.LightI = 0.22f;
                 p.Alpha = 1f; p.Cell = CellEmber; p.Stretch = 0.012f;
-                p.Flags = PF.Additive | PF.Thermal | PF.Bounce | (Ultra ? PF.Shadow : PF.None);
+                p.Flags = PF.Additive | PF.Thermal | PF.Bounce | PF.Core | (Ultra ? PF.Shadow : PF.None);
                 p.Restitution = 0.3f; p.Friction = 0.55f;
             }
         }
@@ -597,6 +614,10 @@ namespace DemonDefencePC
                     Sparks(muzzle, N(5), dir, 35f, 70f, 160f, 0f, 60f, 0.22f, c, 1.5f, cool);
                     if (e == VfxElement.Electric) Arcs(muzzle, N(2), c, 18f);
                     break;
+                case VfxElement.Wind:
+                    Glow(muzzle, 9f, 17f, 0.08f, Color.White, c);
+                    SwirlBurst(new Vector2(muzzle.X, muzzle.Y), 8f, N(6), c);
+                    break;
                 case VfxElement.Ice:
                     Glow(muzzle, 9f, 16f, 0.08f, Color.White, c);
                     Smoke(muzzle, N(2), new Color(220, 240, 255), new Color(200, 225, 255), 6f, 16f, 0.6f, 0.35f, 8f, 18f, dir * 18f);
@@ -648,6 +669,8 @@ namespace DemonDefencePC
                 Glow(hit, R(8f, 11f), R(16f, 22f), 0.08f, Color.White, c);
                 AddFlash(new Vector2(hit.X, hit.Y), c, 70f, 1.0f, 0.07f);
                 AddFlash(b.From, c, 50f, 0.8f, 0.07f);
+                if (e == VfxElement.Electric)
+                    BranchBolt(new Vector3(b.From.X, b.From.Y, 0f), hit, c, Ultra ? 3.4f : 2.8f, Ultra ? 3 : 1, 0.075f);
                 if (Ultra && s_rng.Next(3) == 0)
                     Smoke(hit, 1, new Color(110, 105, 115), new Color(45, 42, 50), 8f, 26f, 1.0f, 0.4f, 18f, 14f);
             }
@@ -668,19 +691,24 @@ namespace DemonDefencePC
                     Glow(hit, 18f * k, 46f * k, 0.16f, new Color(255, 250, 225), new Color(255, 120, 30));
                     Ring(g2, 10f, 80f * k, 0.28f, new Color(255, 150, 60), 0.85f);
                     Sparks(hit, N(30 * k), null, 0f, 90f, 270f, 90f, 280f, 0.6f, null, 2.4f);
-                    Embers(hit, N(10 * k), 1.3f);
-                    Smoke(hit, N(8 * k), new Color(120, 100, 85), new Color(60, 58, 58), 16f * k, 54f * k, 1.7f, 0.6f, 26f, 55f);
+                    Embers(hit, N(8 * k), 1.3f);
+                    RisingEmbers(hit, N(12 * k), 1.5f, 14f * k);
+                    HotSmoke(hit, N(8 * k), new Color(120, 100, 85), new Color(60, 58, 58), 16f * k, 54f * k, 1.7f, 0.6f, 26f, 55f, FireHeat);
                     if (Ultra) Debris(hit, N(8), CellShard, new Color(150, 130, 110), new Color(90, 80, 70), 4.2f, 160f, 1.2f);
-                    AddFlash(g2, new Color(255, 150, 60), 120f * k, 1.6f, 0.08f);
+                    AddFlash(g2, new Color(255, 190, 110), 120f * k, 1.6f, 0.08f);
+                    AddFlash(g2, new Color(255, 110, 30), 150f * k, 1.5f, 0.38f); // resplandor que se apaga despacio
                     return;
                 }
                 case VfxElement.Fire:
                     Glow(hit, 14f, 34f, 0.13f, new Color(255, 245, 200), new Color(255, 110, 25));
                     Ring(g2, 8f, 44f, 0.22f, new Color(255, 140, 50), 0.6f);
                     Sparks(hit, N(18), null, 0f, 70f, 200f, 60f, 220f, 0.5f, null, 2f);
-                    Embers(hit, N(8), 1.1f);
-                    Smoke(hit, N(4), new Color(140, 110, 90), new Color(70, 64, 62), 10f, 34f, 1.3f, 0.45f, 30f, 35f);
-                    AddFlash(g2, new Color(255, 140, 50), 90f, 1.4f, 0.075f);
+                    Embers(hit, N(5), 1.1f);
+                    RisingEmbers(hit, N(9), 1.3f, 9f);
+                    Flames(hit, N(5), 13f);
+                    HotSmoke(hit, N(4), new Color(140, 110, 90), new Color(70, 64, 62), 10f, 34f, 1.3f, 0.45f, 30f, 35f, FireHeat);
+                    AddFlash(g2, new Color(255, 170, 80), 90f, 1.4f, 0.075f);
+                    AddFlash(g2, new Color(255, 105, 28), 110f, 1.2f, 0.32f);
                     return;
                 case VfxElement.Metal:
                     Glow(hit, 10f, 22f, 0.09f, Color.White, new Color(255, 220, 150));
@@ -691,26 +719,40 @@ namespace DemonDefencePC
                     AddFlash(g2, new Color(255, 220, 160), 70f, 1.2f, 0.06f);
                     return;
                 case VfxElement.Ice:
-                    Glow(hit, 12f, 30f, 0.12f, Color.White, new Color(140, 215, 255));
+                    Glow(hit, 12f, 30f, 0.12f, new Color(200, 235, 255), new Color(60, 160, 255));
                     Ring(g2, 8f, 46f, 0.25f, new Color(170, 230, 255), 0.7f);
                     Debris(hit, N(12), CellCrystal, new Color(235, 250, 255), new Color(150, 210, 255), 3.4f, 150f, 1.1f, 0.42f);
                     Sparks(hit, N(8), null, 0f, 50f, 150f, 40f, 150f, 0.4f, null, 1.6f, cool: true);
-                    Smoke(hit, N(5), new Color(225, 245, 255), new Color(190, 220, 245), 10f, 36f, 1.4f, 0.4f, 12f, 28f);
-                    AddFlash(g2, new Color(130, 210, 255), 85f, 1.3f, 0.07f);
+                    HotSmoke(hit, N(4), new Color(170, 215, 250), new Color(85, 145, 215), 10f, 34f, 1.2f, 0.26f, 12f, 28f, new Color(20, 80, 190));
+                    Glints(hit, N(6), new Color(70, 165, 255), 95f, 0.8f, 7f);
+                    FrostPatch(g2, 30f * k, 1.1f);
+                    AddFlash(g2, new Color(130, 205, 255), 85f, 1.3f, 0.07f);
+                    AddFlash(g2, new Color(70, 165, 255), 105f, 1.15f, 0.34f);
                     return;
                 case VfxElement.Electric:
                     Glow(hit, 12f, 28f, 0.1f, Color.White, c);
                     Ring(g2, 6f, 40f, 0.18f, c, 0.6f);
-                    Arcs(hit, N(4), c, 26f);
-                    Sparks(hit, N(14), null, 0f, 90f, 240f, 40f, 190f, 0.4f, null, 2f, cool: true);
-                    AddFlash(g2, c, 85f, 1.45f, 0.07f);
+                    for (int b = 0, n = Math.Min(4, N(3)); b < n; b++)
+                    {
+                        float a = R(0f, MathHelper.TwoPi), reach = R(26f, 42f) * k;
+                        BranchBolt(hit, hit + new Vector3((float)Math.Cos(a) * reach, (float)Math.Sin(a) * reach * 0.8f, 0f), c, 3.4f, 2, R(0.09f, 0.16f));
+                    }
+                    Sparks(hit, N(14), null, 0f, 190f, 420f, 40f, 190f, 0.32f, null, 1.9f, cool: true);
+                    AddFlash(g2, new Color(215, 230, 255), 120f * k, 1.9f, 0.06f); // destello instantaneo
+                    AddFlash(g2, new Color(80, 130, 255), 95f, 1.1f, 0.2f);
+                    return;
+                case VfxElement.Wind:
+                    Glow(hit, 9f, 24f, 0.1f, Color.White, c, 0.8f);
+                    SwirlBurst(g2, h, N(12), c);
+                    Smoke(hit, N(3), new Color(205, 215, 205), new Color(150, 160, 155), 8f, 26f, 0.9f, 0.32f, 16f, 40f);
+                    AddFlash(g2, c, 80f, 1.1f, 0.12f);
                     return;
                 case VfxElement.Water:
                     Glow(hit, 10f, 26f, 0.1f, Color.White, new Color(200, 235, 255));
                     Ring(g2, 8f, 52f, 0.3f, new Color(210, 240, 255), 0.7f);
                     Droplets(hit, N(14), new Color(205, 235, 255), 150f, 0.8f);
                     Smoke(hit, N(4), new Color(235, 245, 255), new Color(205, 225, 245), 10f, 34f, 1.1f, 0.35f, 14f, 35f);
-                    AddFlash(g2, new Color(190, 230, 255), 80f, 1.3f, 0.07f);
+                    AddFlash(g2, new Color(90, 205, 255), 90f, 1.2f, 0.16f);
                     return;
                 case VfxElement.Poison:
                     Glow(hit, 9f, 22f, 0.1f, Color.White, c);
@@ -738,8 +780,10 @@ namespace DemonDefencePC
                     Ring(g2, 8f, 44f, 0.22f, c, 0.65f);
                     Sparks(hit, N(14), null, 0f, 80f, 220f, 40f, 180f, 0.45f, null, 2f, cool: e != VfxElement.Dark);
                     if (e == VfxElement.Dark)
-                        Smoke(hit, N(4), new Color(110, 60, 150), new Color(40, 25, 60), 10f, 30f, 1.1f, 0.45f, 16f, 24f);
+                        HotSmoke(hit, N(4), new Color(110, 60, 150), new Color(40, 25, 60), 10f, 30f, 1.1f, 0.45f, 16f, 24f, c);
+                    Glints(hit, N(6), c, 80f, 0.6f, 6.5f);
                     AddFlash(g2, c, 85f, 1.35f, 0.07f);
+                    AddFlash(g2, c, 105f, 1.05f, 0.28f);
                     return;
             }
         }
@@ -754,14 +798,15 @@ namespace DemonDefencePC
             Color hot = cool ? new Color(120, 230, 255) : new Color(255, 150, 50);
 
             // 1) Humo volumetrico oscuro detras (pasada normal, se dibuja antes que las aditivas).
-            VolumeSmoke(c, N(9), new Color(95, 88, 104), new Color(34, 32, 40), 18f, 64f);
+            HotSmoke(c, N(9), new Color(95, 88, 104), new Color(34, 32, 40), 18f, 64f, 1.9f, 0.6f, 24f, 48f, cool ? new Color(40, 130, 255) : FireHeat);
             // 2) Nucleo brillante doble (blanco caliente + halo del color del golpe).
             Glow(c, 26f, 70f, 0.22f, Color.White, hot);
             Glow(c, 12f, 30f, 0.1f, Color.White, Color.White);
             Ring(ground, 12f, 86f, 0.34f, hot, 0.85f);
             // 3) Rafaga de 28-40 chispas con rebote fisico y rampa termica (o fria).
             SparkBurst(c, BurstCount, cool);
-            if (!cool) Embers(c, N(8), 1.3f);
+            if (!cool) { Embers(c, N(5), 1.3f); RisingEmbers(c, N(9), 1.6f, 12f); }
+            else Glints(c, N(7), hot, 80f, 0.7f, 6.5f);
             // Motas de alma que suben.
             for (int k = 0, n = N(10); k < n; k++)
             {
@@ -778,6 +823,7 @@ namespace DemonDefencePC
             // y onda corta de distorsion radial al destruir sprinter.
             AddFlash(ground, Color.White, 92f, 2.15f, 0.065f);
             AddFlash(ground, hot, 165f, 2.25f, 0.145f);
+            AddFlash(ground, hot, 125f, 0.95f, 0.42f);
             ImpactDistortion.Spawn(ground, 72f, 0.22f, 8.5f);
         }
 
@@ -787,17 +833,18 @@ namespace DemonDefencePC
             Vector3 c = V3(ground, h);
             bool cool = towerId > 0 && IsCool(ElementForTower(towerId));
             Color hot = cool ? new Color(120, 230, 255) : new Color(255, 160, 60);
-            VolumeSmoke(c, N(12), new Color(120, 112, 105), new Color(48, 45, 44), 22f, 80f, 0.65f);
+            HotSmoke(c, N(12), new Color(120, 112, 105), new Color(48, 45, 44), 22f, 80f, 1.9f, 0.65f, 24f, 48f, cool ? new Color(40, 130, 255) : FireHeat);
             Glow(c, 30f, 84f, 0.24f, Color.White, hot);
             Glow(c, 14f, 36f, 0.1f, Color.White, Color.White);
             Ring(ground, 14f, 110f, 0.38f, hot, 0.9f);
             SparkBurst(c, BurstCount, cool, 1.15f);
             Debris(c, N(14), CellShard, new Color(170, 165, 160), new Color(95, 92, 90), 4.4f, 190f, 1.4f, 0.42f);
             Debris(c, N(8), CellShard2, new Color(140, 135, 130), new Color(80, 78, 76), 3f, 160f, 1.2f, 0.35f);
-            if (!cool) Embers(c, N(10), 1.5f);
+            if (!cool) { Embers(c, N(6), 1.5f); RisingEmbers(c, N(12), 1.8f, 16f); }
             // Iluminacion de impacto reforzada + onda corta de distorsion radial al destruir roca.
             AddFlash(ground, Color.White, 110f, 2.35f, 0.075f);
             AddFlash(ground, hot, 190f, 2.50f, 0.165f);
+            AddFlash(ground, hot, 140f, 1.0f, 0.48f);
             ImpactDistortion.Spawn(ground, 92f, 0.26f, 11.0f);
         }
         // ================================================================== simulacion
@@ -808,6 +855,7 @@ namespace DemonDefencePC
             EmitPendingShots();
             dt = Math.Min(dt, 0.05f);
             UpdateAmbient(dt);
+            UpdateTrails(dt);
             for (int b = 0; b < s_beams.Length; b++)
             {
                 if (s_beams[b].Ttl <= 0f) continue;
@@ -833,7 +881,9 @@ namespace DemonDefencePC
                     p.Flags &= ~(PF.Settle | PF.Sway);
                     p.Life = Math.Min(p.Life, p.Age + 0.8f);
                 }
-                if ((p.Flags & (PF.Ground | PF.Oriented)) == 0 || p.Vel != Vector3.Zero)
+                if ((p.Flags & PF.Trail) != 0) EmitSecondary(ref p, dt);
+                if ((p.Flags & PF.Swirl) != 0) SwirlStep(ref p, dt);
+                else if ((p.Flags & (PF.Ground | PF.Oriented)) == 0 || p.Vel != Vector3.Zero)
                 {
                     p.Vel.Z -= p.Gravity * dt;
                     float drag = 1f / (1f + p.Drag * dt);
@@ -872,7 +922,9 @@ namespace DemonDefencePC
                 ref Flash f = ref s_flashes[i];
                 float t = f.Age / f.Life;
                 float fade = 1f - t * t;
-                lights.Add(DynamicLighting.RentLight(f.Pos, f.Color, f.Radius * (0.8f + 0.2f * fade), f.Intensity * fade));
+                PointLight2D l = DynamicLighting.RentLight(f.Pos, f.Color, f.Radius * (0.8f + 0.2f * fade), f.Intensity * fade);
+                l.Dynamic = true;
+                lights.Add(l);
             }
         }
 
@@ -936,6 +988,7 @@ namespace DemonDefencePC
         private static int BuildParticles(bool additivePass, int q)
         {
             float boost = StretchBoost;
+            if (additivePass) MeasureEnergy();
             for (int i = 0; i < s_count; i++)
             {
                 ref Particle p = ref s_p[i];
@@ -943,22 +996,18 @@ namespace DemonDefencePC
                 if (add != additivePass) continue;
                 float t = p.Age / p.Life;
                 float size = MathHelper.Lerp(p.Size0, p.Size1, 1f - (1f - t) * (1f - t));
-                float a = p.Alpha;
-                if (p.FadeIn > 0f && t < p.FadeIn) a *= t / p.FadeIn;
-                // Las chispas (estiradas) mantienen el brillo casi toda su vida y se apagan al final.
-                if ((p.Flags & PF.Ambient) != 0)
-                {
-                    // Ambiente: aparece y se va suave en los dos extremos de su vida.
-                    a *= Math.Min(1f, (1f - t) * 4f);
-                    if ((p.Flags & PF.Twinkle) != 0) a *= 0.55f + 0.45f * (float)Math.Sin(p.Age * 3.3f + p.Length);
-                }
-                else
-                    a *= add ? (p.Stretch > 0f ? 1f - t * t * t : (1f - t) * (1f - t * 0.5f)) : 1f - t * t;
+                float a = ParticleAlpha(ref p, t, add);
+                if (add) a *= Exposure(p.Pos.X, p.Pos.Y + p.Pos.Z);
                 if (a <= 0.004f) continue;
 
-                Vector3 rgb = (p.Flags & PF.Thermal) != 0 ? Thermal(t)
-                    : (p.Flags & PF.Cool) != 0 ? CoolRamp(t)
-                    : Vector3.Lerp(p.C0.ToVector3(), p.C1.ToVector3(), t);
+                Vector3 rgb = ParticleColor(ref p, t);
+                bool core = (p.Flags & PF.Core) != 0;
+                if ((p.Flags & PF.Lit) != 0)
+                {
+                    // Humo encendido por dentro: luz que se enfria en la primera mitad de su vida.
+                    float heat = Math.Max(0f, 1f - t * 2.1f);
+                    rgb += p.Heat.ToVector3() * (heat * heat * 1.15f);
+                }
                 Color col = new Color(rgb.X * a, rgb.Y * a, rgb.Z * a, add ? 0f : a);
                 Vector4 uv = CellUv(p.Cell);
 
@@ -972,6 +1021,7 @@ namespace DemonDefencePC
                 {
                     var u = new Vector2((float)Math.Cos(p.Rot), (float)Math.Sin(p.Rot));
                     var v = new Vector2(-u.Y, u.X);
+                    if (core) q = WriteQuad(s_verts, q, c, u * (p.Length * 0.8f), v * (size * 2.2f), Dim(rgb, a * 0.30f), GlowUv);
                     q = WriteQuad(s_verts, q, c, u * (p.Length * 0.5f), v * (size * 0.5f), col, uv);
                 }
                 else if (p.Stretch > 0f)
@@ -983,13 +1033,17 @@ namespace DemonDefencePC
                     var v = new Vector2(-u.Y, u.X);
                     float len = size + speed * p.Stretch * boost;
                     if (speed > MotionBlur.MinSpeed) s_stretchedNow++;
-                    q = WriteQuad(s_verts, q, c - u * ((len - size) * 0.5f), u * (len * 0.5f), v * (size * 0.5f), col, uv);
+                    Vector2 mid = c - u * ((len - size) * 0.5f);
+                    if (core) q = WriteQuad(s_verts, q, mid, u * (len * 0.62f), v * (size * 1.5f), Dim(rgb, a * 0.26f), GlowUv);
+                    q = WriteQuad(s_verts, q, mid, u * (len * 0.5f), v * (size * 0.5f), col, uv);
                 }
                 else
                 {
                     var u = new Vector2((float)Math.Cos(p.Rot), (float)Math.Sin(p.Rot)) * (size * 0.5f);
                     var v = new Vector2(-u.Y, u.X);
+                    if (core) q = WriteQuad(s_verts, q, c, u * HaloSize, v * HaloSize, Dim(rgb, a * HaloAlpha), GlowUv);
                     q = WriteQuad(s_verts, q, c, u, v, col, uv);
+                    if (core) q = WriteQuad(s_verts, q, c, u * CoreSize, v * CoreSize, Dim(Vector3.Lerp(rgb, Vector3.One, 0.55f), a * CoreAlpha), GlowUv);
                 }
             }
             return q;
@@ -1070,7 +1124,7 @@ namespace DemonDefencePC
             if (s_atlas != null && !s_atlas.IsDisposed) return;
             const int size = 512, cell = 128;
             var px = new Color[size * size];
-            for (int c = 0; c < 12; c++)
+            for (int c = 0; c < CellCount; c++)
             {
                 int ox = (c % 4) * cell, oy = (c / 4) * cell;
                 for (int y = 0; y < cell; y++)
@@ -1266,6 +1320,25 @@ namespace DemonDefencePC
                     float hl = (float)Math.Exp(-((nx + 0.25f) * (nx + 0.25f) + (ny + 0.3f) * (ny + 0.3f)) * 30f);
                     float shade = 0.7f + 0.3f * (1f - r) + hl * 0.6f;
                     return new Vector4(shade, shade, shade, a * (0.65f + 0.35f * Smooth(0.2f, 0.7f, r)) + hl * 0.3f);
+                }
+                case CellStar:
+                {
+                    // Destello de cristal: cuatro puntas finas y nucleo redondo.
+                    float ax = Math.Abs(nx), ay = Math.Abs(ny);
+                    float rayH = (float)Math.Exp(-ay * ay / 0.0022f) * (1f - Smooth(0.1f, 0.95f, ax));
+                    float rayV = (float)Math.Exp(-ax * ax / 0.0022f) * (1f - Smooth(0.1f, 0.95f, ay));
+                    float a = Math.Max(rayH, rayV) + (float)Math.Exp(-r * r * 26f) + 0.16f * (float)Math.Exp(-r * r * 6f);
+                    return new Vector4(1f, 1f, 1f, MathHelper.Clamp(a, 0f, 1f) * (1f - Smooth(0.85f, 1f, r)));
+                }
+                case CellFlame:
+                {
+                    // Lengua de fuego: ancha abajo, puntiaguda arriba y con el borde comido por ruido.
+                    float up = (1f - ny) * 0.5f; // 0 abajo, 1 arriba
+                    float half = 0.62f * (float)Math.Sqrt(Math.Max(0f, up * 1.6f)) * (1f - up);
+                    float noise = (Fbm(nx * 2.6f + 4f, ny * 2.6f + 9f, 77) - 0.5f) * 0.45f;
+                    float d = Math.Abs(nx) / Math.Max(0.02f, half * 1.5f) + noise;
+                    float a = (1f - Smooth(0.25f, 1f, d)) * (1f - Smooth(0.82f, 1f, up)) * Smooth(0.02f, 0.16f, up);
+                    return new Vector4(1f, 1f, 1f, MathHelper.Clamp(a, 0f, 1f));
                 }
             }
             return Vector4.Zero;
