@@ -34,10 +34,20 @@ namespace DemonDefencePC
             if (!s_lost) return;
             s_lost = false;
             Rebuilds++;
+            ReleaseAll();
+            HdTextures.ReloadAfterDeviceLoss();
+            ThemeSceneryBorder.ReleaseGpu(); // despues de las texturas HD: el suelo usa la del fondo del nivel
+            Console.Error.WriteLine("[GPU] contexto grafico recuperado: recursos rehechos");
+        }
+
+        /// <summary>Suelta las texturas y RenderTargets propios (contexto perdido o fin del juego).</summary>
+        public static void ReleaseAll()
+        {
             DisplayManager.ReleaseGpu();
             StaticMapBake.ReleaseGpu();
             ParticleLighting.ReleaseGpu();
             DynamicLighting.ReleaseGpu();
+            WorldAtmosphere.ReleaseGpu();
             VfxParticleSystem.ReleaseGpu();
             AmbientVfxSystem.ReleaseGpu();
             ContactAoAndReflections.ReleaseGpu();
@@ -47,9 +57,6 @@ namespace DemonDefencePC
             PcToast.ReleaseGpu();
             FpsCounter.ReleaseGpu();
             DebugOverlay.ReleaseGpu();
-            HdTextures.ReloadAfterDeviceLoss();
-            ThemeSceneryBorder.ReleaseGpu(); // despues de las texturas HD: el suelo usa la del fondo del nivel
-            Console.Error.WriteLine("[GPU] contexto grafico recuperado: recursos rehechos");
         }
 
         /// <summary>Libera un recurso y deja la variable a null para que su dueno lo vuelva a crear.</summary>

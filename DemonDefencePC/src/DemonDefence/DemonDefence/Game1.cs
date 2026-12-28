@@ -246,6 +246,13 @@ public class Game1 : Game
 		base.LoadContent();
 	}
 
+	/// <summary>PC: libera las texturas y RenderTargets propios al cerrar.</summary>
+	protected override void UnloadContent()
+	{
+		DemonDefencePC.GpuResources.ReleaseAll();
+		base.UnloadContent();
+	}
+
 	protected override void Draw(GameTime gameTime)
 	{
 		// Precarga asincrona en menus: sube 1 textura decodificada por frame manteniendo 60 FPS.

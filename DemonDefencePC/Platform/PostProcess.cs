@@ -1,4 +1,4 @@
-﻿// Post-procesado opcional (opcion "Bloom y vineta"): resplandor suave y vineta sutil.
+// Post-procesado opcional (opcion "Bloom y vineta"): resplandor suave y vineta sutil.
 // Hecho solo con SpriteBatch y estados de mezcla (sin shaders compilados):
 //   1. Paso de brillo: escena reducida a 1/4 menos un umbral (mezcla ReverseSubtract), asi solo
 //      sobrevive lo que es mas claro que el umbral.
@@ -117,7 +117,10 @@ namespace DemonDefencePC
             RenderTarget2D scene = DisplayManager.FinishWithoutMsaa(gd, s_sb);
             PrepareBloom(gd, s_sb, scene);
             gd.SetRenderTarget(scene);
-            AddBloom(s_sb, new Rectangle(0, 0, scene.Width, scene.Height));
+            var all = new Rectangle(0, 0, scene.Width, scene.Height);
+            AddBloom(s_sb, all);
+            // Vineta tambien antes del HUD (sus esquinas no se oscurecen); la luz de ambiente del mundo ya trae la suya.
+            if (!WorldAtmosphere.TakeDrawn()) DrawVignette(gd, s_sb, all);
             // Estados que espera cocos2d para seguir dibujando.
             gd.BlendState = BlendState.AlphaBlend;
             gd.DepthStencilState = DepthStencilState.None;
@@ -139,7 +142,13 @@ namespace DemonDefencePC
         /// <summary>Suma el resplandor realista (doble radio) y aplica la vineta calibrada sin lavar el contraste 2.5D.</summary>
         public static void Composite(GraphicsDevice gd, SpriteBatch sb, Rectangle destination)
         {
-            if (!WorldBloomDone) AddBloom(sb, destination);
+            if (WorldBloomDone) return; // en batalla ya se aplicaron al mundo, por debajo del HUD
+            AddBloom(sb, destination);
+            DrawVignette(gd, sb, destination);
+        }
+
+        private static void DrawVignette(GraphicsDevice gd, SpriteBatch sb, Rectangle destination)
+        {
             EnsureVignette(gd);
             // En 2.5D con overscan se atenua para enmarcar solo los bordes exteriores sin oscurecer el tablero jugable.
             float vigAlpha = DisplayManager.Overscan ? 0.65f : 1.0f;

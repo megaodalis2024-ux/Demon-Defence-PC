@@ -998,7 +998,8 @@ namespace DemonDefencePC
                 float t = p.Age / p.Life;
                 float size = MathHelper.Lerp(p.Size0, p.Size1, 1f - (1f - t) * (1f - t));
                 float a = ParticleAlpha(ref p, t, add);
-                if (add) a *= Exposure(p.Pos.X, p.Pos.Y + p.Pos.Z);
+                float expo = add ? Exposure(p.Pos.X, p.Pos.Y + p.Pos.Z) : 1f;
+                a *= expo;
                 if (a <= 0.004f) continue;
 
                 Vector3 rgb = ParticleColor(ref p, t);
@@ -1009,7 +1010,7 @@ namespace DemonDefencePC
                     float heat = Math.Max(0f, 1f - t * 2.1f);
                     rgb += p.Heat.ToVector3() * (heat * heat * 1.15f);
                 }
-                Color col = new Color(rgb.X * a, rgb.Y * a, rgb.Z * a, add ? 0f : a);
+                Color col = add ? Dim(rgb, a) : new Color(rgb.X * a, rgb.Y * a, rgb.Z * a, a);
                 Vector4 uv = CellUv(p.Cell);
 
                 if ((p.Flags & PF.Ground) != 0)
@@ -1044,7 +1045,7 @@ namespace DemonDefencePC
                     var v = new Vector2(-u.Y, u.X);
                     if (core) q = WriteQuad(s_verts, q, c, u * HaloSize, v * HaloSize, Dim(rgb, a * HaloAlpha), GlowUv);
                     q = WriteQuad(s_verts, q, c, u, v, col, uv);
-                    if (core) q = WriteQuad(s_verts, q, c, u * CoreSize, v * CoreSize, Dim(Vector3.Lerp(rgb, Vector3.One, 0.55f), a * CoreAlpha), GlowUv);
+                    if (core) q = WriteQuad(s_verts, q, c, u * CoreSize, v * CoreSize, Dim(Vector3.Lerp(rgb, Vector3.One, 0.55f * expo), a * CoreAlpha), GlowUv); // nucleo menos blanco cuanto mas lleno
                 }
             }
             return q;

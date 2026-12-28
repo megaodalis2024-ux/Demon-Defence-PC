@@ -46,7 +46,16 @@ namespace DemonDefencePC
         private static readonly Vector4 GlowUv = CellUv(CellGlow);
         private static readonly Color FireHeat = new Color(255, 105, 25);
 
-        private static Color Dim(Vector3 rgb, float k) => new Color(rgb.X * k, rgb.Y * k, rgb.Z * k, 0f);
+        /// <summary>Freno del pico aditivo: cada particula tapa un poco de lo que tiene debajo, en proporcion a su brillo.
+        /// Apilando muchas, el color tiende a "color / AdditiveSoftLimit" en vez de subir sin fin hasta el blanco: el
+        /// fuego se queda naranja, el hielo azul y el veneno verde. 0 = suma pura (se quema), 1 = no pasa de su color.</summary>
+        private const float AdditiveSoftLimit = 0.62f;
+
+        private static Color Dim(Vector3 rgb, float k)
+        {
+            float r = rgb.X * k, g = rgb.Y * k, b = rgb.Z * k;
+            return new Color(r, g, b, Math.Max(r, Math.Max(g, b)) * AdditiveSoftLimit);
+        }
 
         private static Vector3 ParticleColor(ref Particle p, float t) =>
             (p.Flags & PF.Thermal) != 0 ? Thermal(t)

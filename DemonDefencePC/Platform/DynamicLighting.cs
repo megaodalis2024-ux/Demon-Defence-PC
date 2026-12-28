@@ -1,4 +1,4 @@
-﻿// Iluminacion dinamica con rebote de luz (opcion "Iluminacion dinamica") para la BattleScene.
+// Iluminacion dinamica con rebote de luz (opcion "Iluminacion dinamica") para la BattleScene.
 //
 //   [ Mapa (fondo y camino) ]
 //        |
@@ -108,6 +108,7 @@ namespace DemonDefencePC
             Vector3 tint = i == 3 ? Vector3.One : Vector3.Lerp(Vector3.One, NightTint, night);
             GroundAmbient = ThemeGroundAmbients[i] * tint * (1f - AmbientDarkening * night);
             SpriteAmbient = BaseSpriteAmbient * (1f - AmbientDarkening * AmbientDarkeningUnits * night);
+            WorldAtmosphere.Configure(i, ref GroundAmbient, ref SpriteAmbient); // luz de luna o de sol del mundo
         }
 
         public static bool Enabled => DisplayManager.Settings.DynamicLighting && DisplayManager.Settings.LightingLevel > 0;
@@ -303,7 +304,7 @@ namespace DemonDefencePC
         /// <summary>Tinte de rebote para un sprite cuyo centro esta en pos (coordenadas del tablero).</summary>
         public static Vector3 TintAt(Vector2 pos)
         {
-            Vector3 c = SpriteAmbient;
+            Vector3 c = SpriteAmbient + WorldAtmosphere.UnitLight(pos);
             float lScale = DisplayManager.Settings.LightingScale;
             foreach (PointLight2D l in Lights)
             {
@@ -507,6 +508,10 @@ namespace DemonDefencePC
                     if (HotCore(l, k, out float r, out Color core)) AddDisc(l.Position.X, l.Position.Y, r, core);
                 }
                 FlushDiscs(fx, gd, s_radial);
+
+                // Haz de luna o sol y penumbra del mundo. Despues de las luces de las torres (funde hacia su color y frena
+                // lo que ya brilla) y antes del mapa de proyectiles y explosiones, que lucen encima sin atenuarse.
+                WorldAtmosphere.DrawGround(fx, gd);
 
                 // 5) Mapa de luz de proyectiles, explosiones y particulas.
                 ParticleLighting.DrawGround(fx, gd, ModulateAddBlend, AddBlend);

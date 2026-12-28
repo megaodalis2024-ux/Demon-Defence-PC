@@ -13,9 +13,9 @@ namespace DemonDefencePC
     {
         private const int MaxParticles = 140;
         private const int MaxMist = 24;
-        private const int TotalSlots = MaxParticles + MaxMist;
+        private const int TotalSlots = MaxParticles + MaxMist + WorldAtmosphere.MaxMotes;
 
-        private enum Kind : byte { Ash, Dust, Spark, Mist }
+        private enum Kind : byte { Ash, Dust, Spark, Mist, Mote }
 
         private struct AmbientParticle
         {
@@ -82,6 +82,7 @@ namespace DemonDefencePC
         private static readonly AmbientParticle[] s_pool = new AmbientParticle[TotalSlots];
         private static int s_activeCount;
         private static int s_mistCount;
+        private static int s_moteCount; // motas del haz de luna o sol (WorldAtmosphere)
         private static readonly VertexPositionColorTexture[] s_verts = new VertexPositionColorTexture[TotalSlots * 4];
         private static readonly short[] s_indices = BuildIndices();
         private static readonly Random s_rng = new Random(20261222);
@@ -125,6 +126,7 @@ namespace DemonDefencePC
             s_themeId = Math.Clamp(themeId, 0, Profiles.Length - 1);
             s_activeCount = 0;
             s_mistCount = 0;
+            s_moteCount = 0;
             s_spawnAcc = 0f;
             s_initializedForBattle = true;
 
@@ -133,12 +135,14 @@ namespace DemonDefencePC
             for (int i = 0; i < initP; i++) SpawnParticle(prewarm: true);
             int initM = TargetMist;
             for (int i = 0; i < initM; i++) SpawnMist(prewarm: true);
+            for (int i = WorldAtmosphere.TargetMotes; i > 0; i--) SpawnMote(prewarm: true);
         }
 
         public static void Clear()
         {
             s_activeCount = 0;
             s_mistCount = 0;
+            s_moteCount = 0;
             s_spawnAcc = 0f;
             s_initializedForBattle = false;
         }
@@ -159,6 +163,7 @@ namespace DemonDefencePC
                 if (p.Age >= p.Life)
                 {
                     if (p.Kind == Kind.Mist) s_mistCount--;
+                    else if (p.Kind == Kind.Mote) s_moteCount--;
                     s_pool[i] = s_pool[--s_activeCount];
                     continue;
                 }
@@ -169,7 +174,7 @@ namespace DemonDefencePC
                 i++;
             }
 
-            int nonMist = s_activeCount - s_mistCount;
+            int nonMist = s_activeCount - s_mistCount - s_moteCount;
             s_spawnAcc += dt * (targetP * 0.45f);
             while (s_spawnAcc >= 1f && nonMist < targetP && s_activeCount < TotalSlots)
             {
@@ -183,6 +188,7 @@ namespace DemonDefencePC
             {
                 SpawnMist(prewarm: false);
             }
+            for (int target = WorldAtmosphere.TargetMotes; s_moteCount < target && s_activeCount < TotalSlots; ) SpawnMote(prewarm: false);
         }
 
         private static void SpawnParticle(bool prewarm)
@@ -254,6 +260,24 @@ namespace DemonDefencePC
             p.Age = prewarm ? R(0f, p.Life * 0.9f) : 0f;
         }
 
+        /// <summary>Mota que flota despacio dentro del haz, en la direccion de la luz.</summary>
+        private static void SpawnMote(bool prewarm)
+        {
+            if (s_activeCount >= TotalSlots) return;
+            ref AmbientParticle p = ref s_pool[s_activeCount++];
+            s_moteCount++;
+            WorldAtmosphere.PlaceMote(s_rng, out Vector2 pos, out Vector2 vel);
+            p.X = pos.X; p.Y = pos.Y; p.Z = R(4f, 40f);
+            p.Vx = vel.X; p.Vy = vel.Y; p.Vz = R(-1.5f, 1.5f);
+            p.Life = R(5f, 9f);
+            p.Age = prewarm ? R(0f, p.Life * 0.9f) : 0f;
+            p.Size0 = R(2.6f, 5f); p.Size1 = p.Size0;
+            p.Alpha = R(0.3f, 0.6f);
+            p.Phase = R(0f, MathHelper.TwoPi); p.SwayAmp = R(2f, 6f); p.SwayFreq = R(0.4f, 1f);
+            p.C0 = p.C1 = WorldAtmosphere.Current.MoteColor;
+            p.Kind = Kind.Mote; p.Additive = true;
+        }
+
         private static void SpawnMist(bool prewarm)
         {
             if (s_activeCount >= TotalSlots) return;
@@ -300,6 +324,8 @@ namespace DemonDefencePC
                 float env = t < 0.18f ? (t / 0.18f) : (t > 0.72f ? (1f - t) / 0.28f : 1f);
                 if (p.Kind == Kind.Spark)
                     env *= 0.65f + 0.35f * (float)Math.Sin(p.Age * 9f + p.Phase);
+                else if (p.Kind == Kind.Mote)
+                    env *= 0.7f + 0.3f * (float)Math.Sin(p.Age * 1.6f + p.Phase);
                 float a = MathHelper.Clamp(p.Alpha * env, 0f, 1f);
                 if (a <= 0.01f) continue;
 
