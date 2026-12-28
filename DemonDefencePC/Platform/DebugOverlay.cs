@@ -15,6 +15,10 @@ namespace DemonDefencePC
         public static bool Visible { get; private set; }
         private static SpriteFont s_font;
         private static Texture2D s_pixel;
+
+        /// <summary>Contexto grafico perdido (Android): suelta la textura; se crea de nuevo al usarla.</summary>
+        internal static void ReleaseGpu() => GpuResources.Drop(ref s_pixel);
+
         private static bool s_prevF3;
         private const int LineCount = 11;
         private static readonly StringBuilder[] s_lines = CreateLines();

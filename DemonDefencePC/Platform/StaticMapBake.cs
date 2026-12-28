@@ -39,6 +39,13 @@ namespace DemonDefencePC
 
         public static void Invalidate() => s_valid = false;
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            s_valid = false;
+            GpuResources.Drop(ref s_target);
+        }
+
         public static void EndFrame() => Active = false;
 
         /// <summary>Lo llama Camera25D al entrar en el tablero inclinado, en lugar de dibujar el telon.

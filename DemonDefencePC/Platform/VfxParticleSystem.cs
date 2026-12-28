@@ -866,7 +866,8 @@ namespace DemonDefencePC
             {
                 ref Particle p = ref s_p[i];
                 p.Age += dt;
-                if (p.Age >= p.Life)
+                // Una posicion no valida (NaN o infinito) no se puede dibujar: la particula se retira como si acabara.
+                if (p.Age >= p.Life || !float.IsFinite(p.Pos.X + p.Pos.Y + p.Pos.Z))
                 {
                     if ((p.Flags & PF.Ambient) != 0) s_ambientCount--;
                     s_p[i] = s_p[--s_count]; // quita sin huecos (orden no importa salvo aditivas/normales)
@@ -1118,6 +1119,12 @@ namespace DemonDefencePC
         }
 
         // ================================================================== texturas procedurales
+
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_atlas);
+        }
 
         private static void EnsureAtlas(GraphicsDevice gd)
         {

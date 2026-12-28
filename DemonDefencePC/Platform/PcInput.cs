@@ -145,6 +145,10 @@ namespace DemonDefencePC
     {
         private static SpriteFont s_font;
         private static Texture2D s_pixel;
+
+        /// <summary>Contexto grafico perdido (Android): suelta la textura; se crea de nuevo al usarla.</summary>
+        internal static void ReleaseGpu() => GpuResources.Drop(ref s_pixel);
+
         private static string[] s_lines;
         private static double s_remaining;
         private const double FadeTime = 0.4;
@@ -152,8 +156,6 @@ namespace DemonDefencePC
         public static void Init(Game game)
         {
             s_font = game.Content.Load<SpriteFont>("fonts/Arial");
-            s_pixel = new Texture2D(game.GraphicsDevice, 1, 1);
-            s_pixel.SetData(new[] { Color.White });
         }
 
         public static void Show(string text, double seconds = 4.0)
@@ -192,6 +194,7 @@ namespace DemonDefencePC
             float alpha = (float)Math.Min(1.0, s_remaining / FadeTime);
 
             sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
+            if (s_pixel == null) { s_pixel = new Texture2D(sb.GraphicsDevice, 1, 1); s_pixel.SetData(new[] { Color.White }); }
             sb.Draw(s_pixel, box, new Color(20, 12, 30) * (0.88f * alpha));
             int b = Math.Max(1, (int)(2 * ui));
             Color border = new Color(230, 180, 60) * alpha;

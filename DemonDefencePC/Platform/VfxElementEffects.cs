@@ -116,7 +116,7 @@ namespace DemonDefencePC
         private static float Exposure(float x, float y)
         {
             float gx = (x - GridX) / GridCell - 0.5f, gy = (y - GridY) / GridCell - 0.5f;
-            if (gx < 0f || gy < 0f || gx >= GridW - 1 || gy >= GridH - 1) return 1f;
+            if (!(gx >= 0f && gy >= 0f && gx < GridW - 1 && gy < GridH - 1)) return 1f; // en positivo: descarta tambien NaN
             int ix = (int)gx, iy = (int)gy, o = iy * GridW + ix;
             float fx = gx - ix, fy = gy - iy;
             float e = MathHelper.Lerp(MathHelper.Lerp(s_energy[o], s_energy[o + 1], fx),

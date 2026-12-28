@@ -365,6 +365,13 @@ namespace DemonDefencePC
 
         // ------------------------------------------------------------------ dibujo
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_radial);
+            GpuResources.Drop(ref s_white);
+        }
+
         private static void EnsureTextures(GraphicsDevice gd)
         {
             if (s_radial != null && !s_radial.IsDisposed) return;

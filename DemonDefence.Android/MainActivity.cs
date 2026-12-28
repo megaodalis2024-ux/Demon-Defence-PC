@@ -66,6 +66,8 @@ namespace DemonDefence
         private void SaveCrash(string text)
         {
             s_lastCrash = text;
+            // Historial con mundo, oleada y estado grafico (crash_log.txt, junto a settings.json).
+            DemonDefencePC.CrashLog.Write("EXCEPCION NO CONTROLADA (Android)", text);
             // Tambien a logcat: se ve con "adb logcat -s DemonDefence" aunque el proceso muera enseguida.
             try { Android.Util.Log.Error("DemonDefence", "CRASH: " + text); } catch { }
             try

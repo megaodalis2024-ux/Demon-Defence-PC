@@ -24,6 +24,13 @@ namespace DemonDefencePC
         private static readonly short[] s_indices = BuildIndices();
         private static Texture2D s_aoTex;
         private static Texture2D s_reflTex;
+
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_aoTex);
+            GpuResources.Drop(ref s_reflTex);
+        }
         private static int s_themeId;
 
         private readonly struct ThemeVisualProfile

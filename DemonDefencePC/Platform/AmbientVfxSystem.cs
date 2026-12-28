@@ -356,6 +356,12 @@ namespace DemonDefencePC
             gd.BlendState = savedBlend; gd.SamplerStates[0] = savedSampler; gd.RasterizerState = savedRaster;
         }
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_softTex);
+        }
+
         private static void EnsureTexture(GraphicsDevice gd)
         {
             if (s_softTex != null && !s_softTex.IsDisposed) return;

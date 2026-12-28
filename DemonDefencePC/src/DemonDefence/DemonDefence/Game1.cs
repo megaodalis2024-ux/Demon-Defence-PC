@@ -249,6 +249,7 @@ public class Game1 : Game
 	protected override void Draw(GameTime gameTime)
 	{
 		// Precarga asincrona en menus: sube 1 textura decodificada por frame manteniendo 60 FPS.
+		DemonDefencePC.GpuResources.BeforeFrame(); // antes de nada: por si Android perdio el contexto grafico
 		DemonDefencePC.BattlePreloader.PumpOneUpload(GraphicsDevice);
 		// PC: telemetria F3 (CPU de Draw, draw calls y cambios de RenderTarget antes de Present).
 		DemonDefencePC.Perf.BeginDraw();
@@ -259,6 +260,7 @@ public class Game1 : Game
 	protected override void Update(GameTime gameTime)
 	{
 		DemonDefencePC.Perf.BeginUpdate();
+		DemonDefencePC.CrashLog.Tick();
 		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0009: Unknown result type (might be due to invalid IL or missing references)

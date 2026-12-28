@@ -1,4 +1,4 @@
-﻿// Entorno tematico alrededor del tablero en 2.5D (opcion "Entorno 2.5D en bordes").
+// Entorno tematico alrededor del tablero en 2.5D (opcion "Entorno 2.5D en bordes").
 //
 // Lienzo unificado: con la camara inclinada TODO el mundo (fondo del nivel, camino, torres, enemigos y este
 // escenario) se dibuja con las mismas matrices View/Projection sobre el mismo plano Z = 0; con el overscan de
@@ -302,6 +302,18 @@ namespace DemonDefencePC
 
         // ------------------------------------------------------------------ panorama opcional
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_white);
+            GpuResources.Drop(ref s_puff);
+            s_groundTex = null; // no es suya: es el panorama o la textura del fondo del nivel
+            if (s_panoramaTheme < 0) return;
+            int theme = s_panoramaTheme;
+            s_panoramaTheme = -1;
+            LoadPanorama(theme);
+        }
+
         private static void LoadPanorama(int themeId)
         {
             if (s_panoramaTheme == themeId) return;
@@ -531,7 +543,12 @@ namespace DemonDefencePC
             CCApplication app = CCApplication.sharedApplication();
             GraphicsDevice gd = app.GraphicsDevice;
             BasicEffect fx = app.basicEffect;
-            if (s_white == null) { s_white = new Texture2D(gd, 1, 1); s_white.SetData(new[] { Color.White }); }
+            if (s_white == null)
+            {
+                s_white = new Texture2D(gd, 1, 1); s_white.SetData(new[] { Color.White });
+                // Crear una textura deja otra enlazada en OpenGL sin que MonoGame lo sepa: sin esto la costura saldria blanca.
+                gd.Textures[0] = null;
+            }
             using (new FxScope(fx, gd))
             {
                 if (s_groundTex != null && s_seamIdxCount > 0)

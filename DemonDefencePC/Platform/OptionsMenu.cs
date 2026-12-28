@@ -480,6 +480,16 @@ namespace DemonDefencePC
             return false;
         }
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            s_art?.Dispose();
+            s_art = null;
+            GpuResources.Drop(ref s_fTitle); GpuResources.Drop(ref s_fTab); GpuResources.Drop(ref s_fLabel);
+            GpuResources.Drop(ref s_fValue); GpuResources.Drop(ref s_fButton); GpuResources.Drop(ref s_fHint);
+            GpuResources.Drop(ref s_fTip); GpuResources.Drop(ref s_fNotes); GpuResources.Drop(ref s_fVersion);
+        }
+
         private static void EnsureResources(GraphicsDevice gd)
         {
             Rectangle area = DisplayManager.Destination;
@@ -489,9 +499,11 @@ namespace DemonDefencePC
                 GrimoireArt.Cpu cpu = null;
                 if (s_artTask != null)
                 {
-                    cpu = s_artTask.Result; // normalmente ya terminado (se lanzo al arrancar)
+                    // Normalmente ya terminado (se lanzo al arrancar). Si fallo en segundo plano (p. ej. sin memoria) se
+                    // descarta y se genera aqui: leer su resultado relanzaria aquel error y cerraria el juego.
+                    try { cpu = s_artTask.Result; } catch (AggregateException) { cpu = null; }
                     s_artTask = null;
-                    if (Math.Abs(cpu.K - k) > 0.01f) cpu = null;
+                    if (cpu != null && Math.Abs(cpu.K - k) > 0.01f) cpu = null;
                 }
                 cpu ??= GrimoireArt.Generate(k); // cambio de resolucion: se rehace al nuevo tamano
                 s_art?.Dispose();

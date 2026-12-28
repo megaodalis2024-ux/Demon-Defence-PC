@@ -54,6 +54,14 @@ namespace DemonDefencePC
             return s_finishTarget;
         }
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            s_finishTarget = null;
+            GpuResources.Drop(ref s_finishStorage);
+            GpuResources.Drop(ref s_sceneTarget);
+        }
+
         /// <summary>Rectangulo (pixeles del backbuffer) donde caen los 800x480 logicos jugables. Sin overscan coincide
         /// con Destination; con overscan es el centro de la pantalla y Destination es la pantalla entera.</summary>
         public static Rectangle GameRect { get; private set; } = new Rectangle(0, 0, LogicalWidth, LogicalHeight);
@@ -132,6 +140,7 @@ namespace DemonDefencePC
             s_game = game;
             s_graphics = graphics;
             Settings = GraphicsSettings.Load();
+            GpuResources.Attach(graphics);
 #if ANDROID
             // Android: siempre pantalla completa en horizontal. La ventana la gestiona la Activity, asi que aqui no se
             // toca nada de escritorio (IsBorderless, Position, HardwareModeSwitch y AllowUserResizing no existen).

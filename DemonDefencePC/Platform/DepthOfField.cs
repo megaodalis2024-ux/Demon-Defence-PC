@@ -90,6 +90,14 @@ namespace DemonDefencePC
             gd.SamplerStates[0] = DisplayManager.SceneSampler;
         }
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            GpuResources.Drop(ref s_half);
+            GpuResources.Drop(ref s_blurA);
+            GpuResources.Drop(ref s_blurB);
+        }
+
         private static void BlurPass(GraphicsDevice gd, Texture2D src, RenderTarget2D dst, Vector2 stepTexels)
         {
             gd.SetRenderTarget(dst);

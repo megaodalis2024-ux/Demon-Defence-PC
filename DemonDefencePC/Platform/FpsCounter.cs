@@ -21,6 +21,10 @@ namespace DemonDefencePC
         private static SpriteFont s_font;
         private static Texture2D s_pixel;
 
+        /// <summary>Contexto grafico perdido (Android): suelta la textura; se crea de nuevo al usarla.</summary>
+        internal static void ReleaseGpu() => GpuResources.Drop(ref s_pixel);
+
+
         public static void Draw(SpriteBatch sb)
         {
             // Se cuenta siempre, para que al activarlo el primer valor ya sea real.

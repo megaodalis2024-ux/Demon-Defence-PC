@@ -66,6 +66,13 @@ namespace DemonDefencePC
         internal static bool HasRoom => s_count < MaxLights;
         internal static int Room => MaxLights - s_count;
 
+        /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
+        internal static void ReleaseGpu()
+        {
+            Ready = false;
+            GpuResources.Drop(ref s_map);
+        }
+
         private static short[] BuildIndices()
         {
             var idx = new short[MaxLights * 6];
@@ -82,7 +89,8 @@ namespace DemonDefencePC
         internal static void Add(float x, float y, float radius, Vector3 rgb)
         {
             if (s_count >= MaxLights) return;
-            if (x + radius < X0 || x - radius > X1 || y + radius < Y0 || y - radius > Y1) return;
+            // Escrito en positivo: una posicion no valida (NaN) tambien se descarta y no estropea la zona iluminada.
+            if (!(x + radius >= X0 && x - radius <= X1 && y + radius >= Y0 && y - radius <= Y1)) return;
             s_minX = Math.Min(s_minX, x - radius); s_maxX = Math.Max(s_maxX, x + radius);
             s_minY = Math.Min(s_minY, y - radius); s_maxY = Math.Max(s_maxY, y + radius);
             var c = new Color(Math.Min(rgb.X, 1f), Math.Min(rgb.Y, 1f), Math.Min(rgb.Z, 1f), 1f);

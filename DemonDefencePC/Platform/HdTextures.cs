@@ -250,6 +250,38 @@ namespace DemonDefencePC
             Log($"recarga: {toHd} a HD, {toSd} al original.");
         }
 
+        /// <summary>Contexto grafico perdido (Android): vuelve a leer y subir los PNG HD que estan en uso.</summary>
+        internal static void ReloadAfterDeviceLoss()
+        {
+            lock (s_hdCache)
+            {
+                foreach (Texture2D t in s_hdCache.Values) t?.Dispose();
+                s_hdCache.Clear();
+            }
+            var alive = new List<CCTexture2D>();
+            lock (s_tracked)
+            {
+                foreach (var w in s_tracked)
+                    if (w.TryGetTarget(out CCTexture2D t) && t.IsHdReplacement && t.SourceKey != null) alive.Add(t);
+            }
+            CCApplication app = CCApplication.sharedApplication();
+            foreach (CCTexture2D tex in alive)
+            {
+                try
+                {
+                    string png = FindReplacement(tex.SourceKey);
+                    if (png != null)
+                        tex.ReplaceGpuTexture(LoadHd(app.GraphicsDevice, tex.SourceKey, png, new Point(tex.PixelsWide, tex.PixelsHigh)), true);
+                    else
+                        tex.ReplaceGpuTexture(app.content.Load<Texture2D>(tex.SourceKey), false);
+                }
+                catch (Exception ex)
+                {
+                    Log($"recuperacion de {tex.SourceKey} fallida: {ex.Message}");
+                }
+            }
+        }
+
         /// <summary>Textura decodificada en segundo plano (RGBA + mipmaps listos para subir a GPU).</summary>
         public sealed class DecodedTexture
         {
