@@ -42,7 +42,7 @@ namespace DemonDefencePC
         }
 
         // ---- brillo ----
-        private const float HaloSize = 2.6f, HaloAlpha = 0.24f, CoreSize = 0.42f, CoreAlpha = 0.8f;
+        private const float HaloSize = 3.2f, HaloAlpha = 0.36f, CoreSize = 0.42f, CoreAlpha = 0.8f;
         private static readonly Vector4 GlowUv = CellUv(CellGlow);
         private static readonly Color FireHeat = new Color(255, 105, 25);
 
@@ -70,7 +70,7 @@ namespace DemonDefencePC
 
         // ---- exposicion local: donde se amontona mucha luz, cada particula brilla menos y el color no se quema ----
         /// <summary>Energia por celda a partir de la cual se empieza a bajar el brillo.</summary>
-        private const float ExposureKnee = 0.16f;
+        private const float ExposureKnee = 0.24f;
         private const float ExposureStrength = 3.6f;
         private const int GridW = 44, GridH = 28;
         private const float GridCell = 32f, GridX = -304f, GridY = -160f;
@@ -131,17 +131,17 @@ namespace DemonDefencePC
         {
             VfxElement e = ElementForTower(b.towerID);
             color = DynamicLighting.ColorForTower(b.towerID);
-            radius = 62f; intensity = 1.2f;
+            radius = 82f; intensity = 1.3f;
             float flicker = 0f;
             switch (e)
             {
-                case VfxElement.Fire: color = new Color(255, 135, 40); radius = 92f; intensity = 1.5f; flicker = 0.16f; break;
-                case VfxElement.Explosive: color = new Color(255, 145, 55); radius = 84f; intensity = 1.35f; flicker = 0.18f; break;
-                case VfxElement.Ice: color = new Color(110, 200, 255); radius = 86f; intensity = 1.4f; break;
-                case VfxElement.Dark: radius = 84f; intensity = 1.45f; flicker = 0.08f; break;
+                case VfxElement.Fire: color = new Color(255, 125, 32); radius = 120f; intensity = 1.6f; flicker = 0.16f; break;
+                case VfxElement.Explosive: color = new Color(255, 145, 55); radius = 112f; intensity = 1.5f; flicker = 0.18f; break;
+                case VfxElement.Ice: color = new Color(110, 200, 255); radius = 112f; intensity = 1.5f; break;
+                case VfxElement.Dark: radius = 110f; intensity = 1.55f; flicker = 0.08f; break;
                 case VfxElement.Wind:
-                    radius = 80f; intensity = 1.2f;
-                    if (IsFireTornado(b)) { color = new Color(255, 120, 35); radius = 165f; intensity = 1.7f; flicker = 0.14f; }
+                    radius = 104f; intensity = 1.35f;
+                    if (IsFireTornado(b)) { color = new Color(255, 120, 35); radius = 200f; intensity = 1.8f; flicker = 0.14f; }
                     break;
                 case VfxElement.Mud: case VfxElement.Wood: case VfxElement.Bone: radius = 46f; intensity = 0.7f; break;
             }
@@ -443,12 +443,12 @@ namespace DemonDefencePC
                         // Brasa suelta que sube y se apaga.
                         p.Cell = CellEmber; p.Flags |= PF.Core | PF.Sway; p.Gravity = -45f; p.Length = R(0f, MathHelper.TwoPi);
                         p.Vel.X += R(-22f, 22f); p.Vel.Y += R(-16f, 16f);
-                        p.Life = R(0.5f, 1f); p.Size0 = R(2.4f, 3.8f); p.Size1 = 0.4f; p.LightR = 20f; p.LightI = 0.22f;
+                        p.Life = R(0.7f, 1.3f); p.Size0 = R(3.2f, 5f); p.Size1 = 0.4f; p.LightR = 20f; p.LightI = 0.22f;
                         return;
                     }
                     float side = R(-0.3f, 0.3f) * size; // tan ancha como el proyectil
                     p.Pos.X -= dir.Y * side; p.Pos.Y += dir.X * side;
-                    p.Life = R(0.28f, 0.52f); p.Size0 = size * R(0.42f, 0.62f); p.Size1 = size * 0.08f; p.Alpha = 0.55f;
+                    p.Life = R(0.4f, 0.72f); p.Size0 = size * R(0.5f, 0.75f); p.Size1 = size * 0.1f; p.Alpha = 0.66f;
                     p.LightR = 26f; p.LightI = 0.16f;
                     return;
                 case VfxElement.Ice:
@@ -466,7 +466,7 @@ namespace DemonDefencePC
                     }
                     else
                     {
-                        p.Flags |= PF.Cool; p.Life = R(0.25f, 0.45f); p.Size0 = size * 0.42f; p.Size1 = size * 0.08f; p.Alpha = 0.5f;
+                        p.Flags |= PF.Cool; p.Life = R(0.35f, 0.62f); p.Size0 = size * 0.56f; p.Size1 = size * 0.1f; p.Alpha = 0.72f;
                         p.LightR = 24f; p.LightI = 0.14f;
                     }
                     return;
@@ -500,7 +500,7 @@ namespace DemonDefencePC
                 return;
             }
             p.C0 = Mix(Color.White, c, 0.45f);
-            p.Life = R(0.2f, 0.4f); p.Size0 = size * R(0.36f, 0.5f); p.Size1 = size * 0.06f; p.Alpha = 0.6f;
+            p.Life = R(0.32f, 0.6f); p.Size0 = size * R(0.48f, 0.66f); p.Size1 = size * 0.08f; p.Alpha = 0.82f;
             p.LightR = 24f; p.LightI = 0.16f;
         }
     }

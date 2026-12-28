@@ -1912,7 +1912,8 @@ internal class BattleScene : CCLayer
 		CCSprite cCSprite2 = CCSprite.spriteWithSpriteFrameName("lb_0_l.png");
 		cCSprite2.anchorPoint = new CCPoint(0.5f, 1f);
 		cCSprite2.position = new CCPoint(x, num + cCSprite2.contentSize.height / 2f);
-		addChild(cCSprite2, zOrderEnemyAdjust, fishLifeTag);
+		// PC: el contador de vidas se dibuja por encima de la luz y las particulas (solo cambia el orden de dibujo).
+		addChild(cCSprite2, zorderTowerSelecter - 1, fishLifeTag);
 		CCDelayTime cCDelayTime = CCDelayTime.actionWithDuration(4f);
 		CCCallFunc cCCallFunc = CCCallFunc.actionWithTarget(this, boyMoveCall);
 		CCSequence action = (CCSequence)CCSequence.actions(cCDelayTime, cCCallFunc);

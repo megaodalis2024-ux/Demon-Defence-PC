@@ -90,7 +90,7 @@ namespace DemonDefencePC
 
         // ---- contraste ambiental: noche mas profunda para que el fuego, los rayos y las explosiones destaquen ----
         /// <summary>Cuanto se oscurece el escenario en un mundo nocturno (0 = sin cambio, 0,3 = muy oscuro).</summary>
-        public const float AmbientDarkening = 0.20f;
+        public const float AmbientDarkening = 0.28f;
         /// <summary>Parte de ese oscurecimiento que reciben torres y enemigos (poca: tienen que leerse bien).</summary>
         public const float AmbientDarkeningUnits = 0.35f;
         /// <summary>Tono frio que se mezcla con el ambiente segun lo nocturno que sea el mundo.</summary>

@@ -22,11 +22,14 @@ namespace DemonDefencePC
     {
         // ---- ajustes de aspecto ----
         /// <summary>Cuanto ilumina el mapa el suelo (1 = duplica el brillo donde la luz es maxima).</summary>
-        public const float GroundStrength = 1.65f;
+        public const float GroundStrength = 2.6f;
         /// <summary>Luz pura sobre el suelo: tine tambien las zonas casi negras.</summary>
-        public const float GroundGlow = 0.26f;
+        public const float GroundGlow = 0.46f;
         /// <summary>Cuanto ilumina el mapa a torres y enemigos.</summary>
-        public const float UnitStrength = 0.4f;
+        public const float UnitStrength = 0.65f;
+
+        /// <summary>Fuerza de proyectiles y explosiones dentro del mapa.</summary>
+        public const float BulletAndBlastLight = 0.72f;
 
         // ---- limites ----
         /// <summary>Tope de luces por frame (pool fijo). Las que no caben se descartan.</summary>
@@ -105,7 +108,7 @@ namespace DemonDefencePC
             DynamicLighting.LightsCollected = true;
             // Primero lo importante (explosiones y proyectiles); el sitio que quede es para las particulas sueltas.
             foreach (PointLight2D l in DynamicLighting.Lights)
-                if (l.Dynamic) Add(l.Position.X, l.Position.Y, l.Radius, l.LightColor.ToVector3() * (l.Intensity * 0.52f));
+                if (l.Dynamic) Add(l.Position.X, l.Position.Y, l.Radius, l.LightColor.ToVector3() * (l.Intensity * BulletAndBlastLight));
             VfxParticleSystem.AddParticleLights();
             LightCount = s_count;
             if (s_count == 0) return;
