@@ -72,6 +72,7 @@ public class Game1 : Game
 		// El resplandor (bloom) tambien va aqui: asi nunca se suma encima del HUD, los botones ni los textos.
 		DemonDefencePC.Camera25D.WorldFinished = () =>
 		{
+			DemonDefencePC.LoadGovernor.Split();
 			DemonDefencePC.DepthOfField.Apply();
 			DemonDefencePC.PostProcess.ApplyWorldBloom();
 		};
@@ -256,11 +257,13 @@ public class Game1 : Game
 	protected override void Draw(GameTime gameTime)
 	{
 		// Precarga asincrona en menus: sube 1 textura decodificada por frame manteniendo 60 FPS.
+		DemonDefencePC.LoadGovernor.BeginFrame(); // no deja acumular fotogramas en la grafica
 		DemonDefencePC.GpuResources.BeforeFrame(); // antes de nada: por si Android perdio el contexto grafico
 		DemonDefencePC.BattlePreloader.PumpOneUpload(GraphicsDevice);
 		// PC: telemetria F3 (CPU de Draw, draw calls y cambios de RenderTarget antes de Present).
 		DemonDefencePC.Perf.BeginDraw();
 		base.Draw(gameTime);
+		DemonDefencePC.LoadGovernor.EndFrame();
 		DemonDefencePC.Perf.EndDraw(GraphicsDevice);
 	}
 

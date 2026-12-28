@@ -299,7 +299,7 @@ internal class TowerSelecter : CCNode
 				update_b_base.visible = true;
 			}
 		}
-		else if (selectedTower.towerID == 9)
+		else if (selectedTower != null && selectedTower.towerID == 9)
 		{
 			int sellPrice = selectedTower.getSellPrice();
 			if (sellPrice != currentTowerSellPrice)

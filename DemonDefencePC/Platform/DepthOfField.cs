@@ -43,7 +43,7 @@ namespace DemonDefencePC
             ColorWriteChannels = ColorWriteChannels.Red | ColorWriteChannels.Green | ColorWriteChannels.Blue,
         };
 
-        public static DofMode Mode => DisplayManager.Settings.DepthOfField;
+        public static DofMode Mode => LoadGovernor.SkipBlur ? DofMode.Off : DisplayManager.Settings.DepthOfField;
 
         /// <summary>Lo llama Camera25D cuando termina de dibujarse el mundo (antes del selector y el HUD).</summary>
         public static void Apply()

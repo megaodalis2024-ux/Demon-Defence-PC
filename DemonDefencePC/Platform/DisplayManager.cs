@@ -333,6 +333,7 @@ namespace DemonDefencePC
                 ss = Math.Min(ss, MaxTargetSide / (float)Math.Max(Destination.Width, Destination.Height));
                 Supersample = Math.Max(1f, ss);
             }
+            Supersample *= LoadGovernor.Resolution; // 1 salvo que la grafica no de abasto
 #endif
         }
 
@@ -401,7 +402,7 @@ namespace DemonDefencePC
             gd.Clear(Color.Black);
             // Sin supersampling el RenderTarget tiene el tamano exacto del destino: copia 1:1 sin reescalar.
             // Con supersampling se reduce con mipmaps + anisotropico 16x (cero dientes de sierra).
-            SamplerState blit = scene.LevelCount > 1 ? DownsampleSampler : SamplerState.PointClamp;
+            SamplerState blit = scene.LevelCount > 1 ? DownsampleSampler : Supersample < 0.999f ? SamplerState.LinearClamp : SamplerState.PointClamp;
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, blit, DepthStencilState.None, RasterizerState.CullNone);
             spriteBatch.Draw(scene, Destination, Color.White);
             spriteBatch.End();

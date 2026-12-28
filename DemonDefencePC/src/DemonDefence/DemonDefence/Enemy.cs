@@ -274,8 +274,12 @@ internal class Enemy : ToBeatObject
 
 	private void setEnemyTransBack(float dt)
 	{
-		walkDis = 0f;
 		unschedule(setEnemyTransBack);
+		if (isDead)
+		{
+			return; // PC: murio mientras lo teletransportaban; no debe volver a andar por el camino
+		}
+		walkDis = 0f;
 		stopAction(walkingAction);
 		position = new CCPoint(startPointX, startPointY);
 		sprite.IsFlipX = false;

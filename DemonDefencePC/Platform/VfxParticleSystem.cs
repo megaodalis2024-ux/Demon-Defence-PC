@@ -134,7 +134,7 @@ namespace DemonDefencePC
         public static VfxQuality Quality => DisplayManager.Settings.VfxParticles;
         public static bool Enabled => Quality != VfxQuality.Classic && DisplayManager.Settings.ParticleLevel > 0;
         private static bool Ultra => Quality == VfxQuality.Ultra;
-        private static float CountScale => (Ultra ? 1f : 0.55f) * DisplayManager.Settings.ParticleScale * LoadScale;
+        private static float CountScale => (Ultra ? 1f : 0.55f) * DisplayManager.Settings.ParticleScale * LoadScale * LoadGovernor.Particles;
 
         public static int ActiveCount => s_count;
 
@@ -460,7 +460,7 @@ namespace DemonDefencePC
             }
         }
 
-        private static int BurstCount => Math.Max(0, (int)Math.Round((Ultra ? DeathSparksUltra : DeathSparksHigh) * DisplayManager.Settings.ParticleScale));
+        private static int BurstCount => Math.Max(0, (int)Math.Round((Ultra ? DeathSparksUltra : DeathSparksHigh) * DisplayManager.Settings.ParticleScale * LoadGovernor.Particles));
 
         /// <summary>Humo volumetrico (mezcla alfa normal) que se expande detras del nucleo brillante:
         /// oscuro y semitransparente para dar contraste real sobre el fondo azul.</summary>

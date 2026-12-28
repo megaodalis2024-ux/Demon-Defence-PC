@@ -61,6 +61,9 @@ namespace DemonDefencePC
         /// <summary>Entorno en los margenes del tablero con la camara 2.5D (escenario tematico, suelo simple o telon plano).</summary>
         public BorderSceneryMode BorderScenery { get; set; } = BorderSceneryMode.Thematic;
 
+        /// <summary>Aligera los efectos solo mientras la grafica no da abasto (ver LoadGovernor).</summary>
+        public bool AutoPerformance { get; set; } = true;
+
         /// <summary>Contador de FPS en tiempo real abajo a la izquierda (desactivado por defecto).</summary>
         public bool ShowFps { get; set; } = false;
 

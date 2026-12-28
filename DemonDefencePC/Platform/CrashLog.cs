@@ -92,7 +92,7 @@ namespace DemonDefencePC
             catch (Exception ex) { sb.AppendLine("Graficos: no disponible (" + ex.Message + ")"); }
             try
             {
-                sb.AppendLine($"Efectos: {VfxParticleSystem.ActiveCount} particulas, {ParticleLighting.LightCount} luces en el mapa. " +
+                sb.AppendLine($"Efectos: {VfxParticleSystem.ActiveCount} particulas, {ParticleLighting.LightCount} luces en el mapa, proteccion de carga {LoadGovernor.Level}/3. " +
                     $"Memoria: {Environment.WorkingSet >> 20} MB (gestionada {GC.GetTotalMemory(false) >> 20} MB). Abierto desde {s_start:HH:mm:ss}");
             }
             catch (Exception ex) { sb.AppendLine("Efectos: no disponible (" + ex.Message + ")"); }

@@ -74,7 +74,11 @@ internal class GameMapObject : ToBeatObject
 				int num = (int)(x / (float)BattleScene.CELL_WIDTH + (float)j);
 				int num2 = (int)(y / (float)BattleScene.CELL_HEIGHT + (float)i);
 				int num3 = (7 - num2) * 12 + num;
-				if (Constants.isLucky(towerDrop))
+				if (num3 < 0 || num3 >= BattleScene.instance().tileStus.Count)
+				{
+					continue; // PC: objeto que sobresale del mapa
+				}
+				if (toweList.Count > 0 && Constants.isLucky(towerDrop))
 				{
 					int count = toweList.Count;
 					int seed = (int)DateTime.Now.Ticks;

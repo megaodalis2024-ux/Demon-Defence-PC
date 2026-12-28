@@ -122,6 +122,10 @@ internal class TowerAddAttack : Tower
 
 	public void makeTheTowerEffect(int index)
 	{
+		if (index < 0 || index >= BattleScene.instance().tileStus.Count)
+		{
+			return; // PC: borde del mapa, no hay casilla vecina
+		}
 		MapCell mapCell = BattleScene.instance().tileStus.ElementAt(index);
 		if (mapCell.type == MapCell.TYPE_TOWER)
 		{
@@ -140,6 +144,10 @@ internal class TowerAddAttack : Tower
 
 	public void removeTheTowerEffect(int index)
 	{
+		if (index < 0 || index >= BattleScene.instance().tileStus.Count)
+		{
+			return; // PC: borde del mapa, no hay casilla vecina
+		}
 		MapCell mapCell = BattleScene.instance().tileStus.ElementAt(index);
 		if (mapCell.type == MapCell.TYPE_TOWER)
 		{

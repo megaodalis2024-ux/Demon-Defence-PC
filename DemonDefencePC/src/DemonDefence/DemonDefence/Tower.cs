@@ -111,6 +111,11 @@ internal class Tower : MapCell
 
 	public int checkAroundTowerType(int index)
 	{
+		// PC: en la fila superior e inferior falta un vecino; pedirlo cerraba el juego al construir ahi.
+		if (index < 0 || index >= BattleScene.instance().tileStus.Count)
+		{
+			return -1;
+		}
 		MapCell mapCell = BattleScene.instance().tileStus.ElementAt(index);
 		if (mapCell.type == MapCell.TYPE_SPECIAL_TOWER)
 		{

@@ -43,7 +43,7 @@ namespace DemonDefencePC
         private static CameraMode s_lastCamera;
         private static MotionBlurMode s_lastMode;
 
-        public static MotionBlurMode Mode => DisplayManager.Settings.MotionBlur;
+        public static MotionBlurMode Mode => LoadGovernor.SkipBlur ? MotionBlurMode.Off : DisplayManager.Settings.MotionBlur;
 
         public static float Shutter => Mode == MotionBlurMode.High ? 0.085f : 0.045f;
         // Valores de la build de las 6:53 p. m. (estelas que se veian bien). La escalera de entonces se evita con

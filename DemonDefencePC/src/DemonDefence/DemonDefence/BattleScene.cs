@@ -134,6 +134,9 @@ internal class BattleScene : CCLayer
 
 	public TowerSelecter towerSelecter;
 
+	/// <summary>PC: casilla para la que se abrio el menu de torres.</summary>
+	private MapCell pcSelectedCell;
+
 	private static BattleScene ins = null;
 
 	/// <summary>PC: escena de batalla en curso sin crearla (para la camara 2.5D).</summary>
@@ -1274,6 +1277,7 @@ internal class BattleScene : CCLayer
 				return;
 			}
 			MapCell mapCell = tileStus.ElementAt(index);
+			pcSelectedCell = mapCell;
 			mapCell.showWhatToDo();
 			if (mapCell.type == MapCell.TYPE_NULL)
 			{
@@ -1304,6 +1308,17 @@ internal class BattleScene : CCLayer
 			return;
 		}
 		MapCell mapCell2 = tileStus.ElementAt(selectedCellnullIndex);
+		// PC: la casilla cambio con el menu abierto (una roca destruida solto una torre, por ejemplo). El menu ya no vale
+		// para lo que hay ahora: usarlo cerraba el juego. Se cierra el menu y listo.
+		if (towerSelecter == null || mapCell2 != pcSelectedCell)
+		{
+			pcSelectedCell?.hideWhatToDo();
+			towerSelecter?.removeFromParentAndCleanup(cleanup: true);
+			towerSelecter = null;
+			pcSelectedCell = null;
+			selectedCellnullIndex = -1;
+			return;
+		}
 		if (mapCell2.type == MapCell.TYPE_NULL)
 		{
 			mapCell2.hideWhatToDo();

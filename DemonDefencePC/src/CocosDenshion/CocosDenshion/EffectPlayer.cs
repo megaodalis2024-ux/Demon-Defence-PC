@@ -46,11 +46,27 @@ public class EffectPlayer
 		}
 	}
 
+	/// <summary>PC: ms minimos entre dos reproducciones del mismo efecto. En una oleada grande el mismo sonido se pedia
+	/// decenas de veces por fotograma: solo sumaba volumen y agotaba las voces de OpenAL.</summary>
+	private const long MinGapMs = 25;
+
+	private long m_lastPlay = -1000;
+
 	public void Play(bool bLoop)
 	{
-		if (m_effect != null)
+		long now = System.Environment.TickCount64;
+		if (m_effect == null || now - m_lastPlay < MinGapMs)
+		{
+			return;
+		}
+		m_lastPlay = now;
+		try
 		{
 			m_effect.Play();
+		}
+		catch (System.Exception ex) when (ex is InstancePlayLimitException || ex is System.InvalidOperationException || ex is NoAudioHardwareException)
+		{
+			// Sin voces libres o sin dispositivo de audio (auriculares desconectados...): se pierde este sonido, no la partida.
 		}
 	}
 
