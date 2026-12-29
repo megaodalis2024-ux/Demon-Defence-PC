@@ -13,6 +13,9 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Solo para probar el actualizador: -p:PruebaActualizador=local (servidor 127.0.0.1:8099) o =real (GitHub) -->
+    <DefineConstants Condition="'$(PruebaActualizador)' != ''">$(DefineConstants);PRUEBA_VERSION</DefineConstants>
+    <DefineConstants Condition="'$(PruebaActualizador)' == 'local'">$(DefineConstants);PRUEBA_LOCAL</DefineConstants>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <NoWarn>$(NoWarn);CS0108;CS0114;CS0162;CS0168;CS0169;CS0219;CS0414;CS0618;CS0649;CS0659;CS0660;CS0661;CS8981;SYSLIB0011;SYSLIB0014</NoWarn>
     <AssemblyName>DemonDefence</AssemblyName>

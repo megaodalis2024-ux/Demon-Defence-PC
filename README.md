@@ -1,4 +1,4 @@
-# 🦇 Demon Defence — PC & Android Remastered (v1.0.3)
+# 🦇 Demon Defence — PC & Android Remastered (v1.0.4)
 
 ![Descargas](https://img.shields.io/github/downloads/megaodalis2024-ux/Demon-Defence-PC/total)
 ![Última versión](https://img.shields.io/github/v/release/megaodalis2024-ux/Demon-Defence-PC)
@@ -9,14 +9,17 @@ Este proyecto busca preservar el juego original y ofrecer la mejor experiencia p
 
 ---
 
-## 🆕 Novedades de la v1.0.3
-* **HUD sin la franja azul:** el escenario del mapa se ve completo hasta arriba. Diamantes, monedas, oleadas, velocidad y botones siguen en su sitio, con una sombra suave bajo los contadores.
-* **Texturas HD sincronizadas:** las 87 imágenes de `ContentHD_Opt` están al día, con más nitidez en torres, enemigos y objetos.
-* **Arranque en Android:** corregido un bloqueo de varios segundos al abrir el juego.
+## 🆕 Novedades de la v1.0.4
+* **Actualizador dentro del juego:** barra de progreso con velocidad y tiempo restante, reanudación si se corta la conexión y comprobación del archivo antes de instalar. Android descarga siempre el `.apk` y PC siempre el `.zip`.
+* **Luz solar y lunar por mundo:** haces que recorren el campo de batalla, con charcos de luz en el suelo y sombras de nubes.
+* **Partículas que iluminan:** disparos, hechizos y explosiones proyectan luz de color sobre torres, enemigos y suelo.
+* **Más estabilidad en oleadas grandes:** corregidos varios cierres; si la gráfica va justa, el juego baja los efectos por sí solo.
+
+> ⚠️ **¿Tienes la v1.0.0 en Android?** Su botón de actualizar baja por error la versión de PC. Instala una vez a mano el APK de abajo, encima del que tienes: no pierdes la partida y las siguientes se actualizan solas.
 
 ### 🧪 Estado de las pruebas
-* ✅ PC: Dark Forest e Ice World. Emulador de Android: Dark Forest.
-* ⏳ Pendiente: revisar el nuevo HUD en los **8 mundos restantes** y probar el juego en un **Honor X7a**.
+* ✅ Actualización completa en PC (Windows 11) y en LDPlayer 9 (Android 9).
+* ⏳ Pendiente: probar el juego en un teléfono real.
 
 ---
 
@@ -29,20 +32,20 @@ Este proyecto busca preservar el juego original y ofrecer la mejor experiencia p
   * VFX ambientales por mapa (ceniza, polvo, chispas, bruma), distorsión radial corta de impacto y Bloom realista calibrado.
 * **Nueva pestaña «Medidores» en Opciones Gráficas:** ajusta en tiempo real (`0 %` – `150 %`) la **Iluminación**, la **Profundidad de campo** y las **Partículas** tanto en PC (`F2`) como en Android (ícono de engranaje).
 * **Transiciones `Next` ultrarrápidas (< 1 s):** precarga asíncrona en segundo plano sin congelamientos al pasar a batalla.
-* **Actualizador integrado inteligente:** descarga automáticamente el `.zip` en PC y el `.apk` en Android.
+* **Actualizador integrado:** descarga la versión nueva dentro del juego, con barra de progreso. En PC se instala y se reinicia solo; en Android se abre el instalador del sistema. La partida se conserva.
 
 ---
 
-## ⬇️ Descarga e instalación (v1.0.3)
+## ⬇️ Descarga e instalación (v1.0.4)
 
 ### 💻 Versión PC (Windows x64)
-1. Descarga directamente [**`DemonDefence-PC-v1.0.3-HUD.zip`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.3/DemonDefence-PC-v1.0.3-HUD.zip) (~270 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
+1. Descarga directamente [**`DemonDefence-PC-v1.0.4.zip`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.4/DemonDefence-PC-v1.0.4.zip) (~270 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
 2. Instala [**Microsoft .NET 8 Desktop Runtime (x64)**](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) si aún no lo tienes en tu equipo.
 3. Descomprime el archivo `.zip` en una carpeta de tu PC.
 4. Ejecuta **`DemonDefence.exe`**.
 
 ### 📱 Versión Android (APK)
-1. Descarga directamente [**`DemonDefence-Android-v1.0.3-HUD.apk`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.3/DemonDefence-Android-v1.0.3-HUD.apk) (~277 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
+1. Descarga directamente [**`DemonDefence-Android-v1.0.4.apk`**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/download/v1.0.4/DemonDefence-Android-v1.0.4.apk) (~277 MB) o entra a [**Releases (Última versión)**](https://github.com/megaodalis2024-ux/Demon-Defence-PC/releases/latest).
 2. Abre el archivo `.apk` desde tu teléfono (si Android lo pide, habilita **Instalar apps de orígenes desconocidos** para tu navegador o gestor de archivos).
 3. Instala y juega.
 

@@ -3,7 +3,11 @@
 //  - Boton circular justo debajo del engranaje (solo en el menu principal; nunca en la partida) con una insignia
 //    naranja que late cuando UpdateChecker.HasUpdate. La version instalada se ve en la esquina inferior derecha.
 //  - Panel: pagina izquierda = version instalada, ultima en GitHub y estado; pagina derecha = notas del parche
-//    (ajustadas y recortadas a la pagina) y "Descargar actualizacion". Abajo "Comprobar ahora" y "Cerrar".
+//    (ajustadas y recortadas a la pagina) y "Actualizar ahora". Abajo "Comprobar ahora" y "Cerrar".
+//  - Al actualizar, el boton se convierte en una barra de progreso (AppUpdater) y "Comprobar ahora" en "Cancelar". Se
+//    puede cerrar el panel o jugar mientras descarga: bajo el boton redondo queda una barra pequena. Con el panel
+//    abierto, al terminar se instala solo.
+//  - Si hay version nueva, el panel se abre una vez por sesion al llegar al menu principal.
 //    Esc o clic fuera del libro cierran. Mientras esta abierto se queda con todos los clics.
 //  - Los textos se recalculan solo cuando cambia el resultado o el tamano: dibujar no asigna memoria.
 using System;
@@ -19,10 +23,20 @@ namespace DemonDefencePC
     public static partial class OptionsMenu
     {
         private const string UpdTitle = "Actualizaciones";
-        private const string UpdHint = "Esc: cerrar   ·   Las actualizaciones se descargan desde la página del juego en GitHub";
+#if ANDROID
+        private const string UpdHint = "Se descarga dentro del juego. Android te pedirá permiso para instalar. Tu partida se conserva.";
+#else
+        private const string UpdHint = "Esc: cerrar   ·   Se descarga dentro del juego y se reinicia solo. Tu partida se conserva.";
+#endif
         private static readonly string VersionLabel = "v" + UpdateChecker.CurrentVersion;
 
         private static bool s_updOpen, s_hoverUpd;
+        private static bool s_updOffered;                 // el panel ya se abrio solo en esta sesion
+        private static AppUpdater.Stage s_updLastStage;
+        private static float s_updReadyAt = -1f;          // cuando termino la descarga (para que se vea el 100 %)
+        private static float s_updBar;                    // relleno suavizado
+        private static string s_updBarText = "", s_updProgText = "", s_updProgKey = "";
+        private static double s_updProgNext;
         private static int s_updHoverBtn = -1;            // 0 comprobar, 1 cerrar, 2 descargar
         private static float s_updHover, s_updLast;
         private static GdiFont s_fNotes, s_fVersion;
@@ -59,6 +73,57 @@ namespace DemonDefencePC
             return true;
         }
 
+        /// <summary>Una vez por frame, este abierto o no: ofrece la version nueva y sigue la descarga.</summary>
+        private static void UpdTick(OptionsContext ctx)
+        {
+            float now = (float)s_clock.Elapsed.TotalSeconds;
+            if (!s_updOffered && ctx == OptionsContext.MainMenu && !IsOpen && UpdateChecker.HasUpdate && ArtReady())
+            {
+                s_updOffered = true;
+                OpenUpdates();
+            }
+            AppUpdater.Stage st = AppUpdater.State;
+            if (st != s_updLastStage)
+            {
+                s_updLastStage = st;
+                if (st == AppUpdater.Stage.Ready)
+                {
+                    s_updReadyAt = now;
+                    if (!s_updOpen) PcToast.Show("La actualización está lista: instálala desde el menú principal");
+                }
+                else if (st == AppUpdater.Stage.Error && !s_updOpen) PcToast.Show(AppUpdater.Error);
+            }
+            // Solo se instala sin pulsar nada si se esta mirando el panel: nunca en mitad de una partida.
+            if (st == AppUpdater.Stage.Ready && s_updReadyAt >= 0f && now - s_updReadyAt > 1.2f)
+            {
+                s_updReadyAt = -1f;
+                if (s_updOpen && ctx == OptionsContext.MainMenu) UpdInstall();
+            }
+        }
+
+        private static void UpdInstall()
+        {
+#if ANDROID
+            AppUpdater.Install(); // el instalador del sistema se pone delante; si se cancela, queda "Instalar ahora"
+#else
+            if (AppUpdater.Install()) s_game.Exit();
+#endif
+        }
+
+        private static void UpdMainButton()
+        {
+            switch (AppUpdater.State)
+            {
+                case AppUpdater.Stage.Ready: UpdInstall(); break;
+                case AppUpdater.Stage.Idle:
+                case AppUpdater.Stage.Error:
+                    if (AppUpdater.Start()) break;
+                    // La Release no trae paquete para esta plataforma: se ensena la pagina, nunca el de la otra.
+                    PcToast.Show(UpdateChecker.OpenReleasePage() ? "Abriendo la página del juego..." : "No se pudo abrir el navegador");
+                    break;
+            }
+        }
+
         private static void UpdUpdateMouse(OptionsContext ctx, Point mp, bool clicked)
         {
             if (ctx != OptionsContext.MainMenu) { CloseUpdates(); return; } // se cambio de pantalla
@@ -66,12 +131,13 @@ namespace DemonDefencePC
             s_updHoverBtn = -1;
             if (L.ButtonRect(0).Contains(mp)) s_updHoverBtn = 0;
             else if (L.ButtonRect(1).Contains(mp)) s_updHoverBtn = 1;
-            else if (UpdateChecker.HasUpdate && DownloadRect(L).Contains(mp)) s_updHoverBtn = 2;
+            else if (ShowsMainButton && DownloadRect(L).Contains(mp)) s_updHoverBtn = 2;
             if (!clicked) return;
             switch (s_updHoverBtn)
             {
                 case 0:
-                    if (!UpdateChecker.IsChecking) { PlayClick?.Invoke(); _ = UpdateChecker.CheckNowAsync(); }
+                    if (AppUpdater.Busy) { PlayClick?.Invoke(); AppUpdater.Cancel(); }
+                    else if (!UpdateChecker.IsChecking) { PlayClick?.Invoke(); _ = UpdateChecker.CheckNowAsync(); }
                     break;
                 case 1:
                     PlayClick?.Invoke();
@@ -79,8 +145,7 @@ namespace DemonDefencePC
                     break;
                 case 2:
                     PlayClick?.Invoke();
-                    if (UpdateChecker.OpenDownload()) PcToast.Show("Abriendo la descarga en el navegador...");
-                    else PcToast.Show("No se pudo abrir el navegador");
+                    UpdMainButton();
                     break;
                 default:
                     if (!L.Book.Contains(mp)) CloseUpdates(); // clic fuera del libro = cerrar
@@ -107,6 +172,8 @@ namespace DemonDefencePC
         }
 
         private static Rectangle DownloadRect(Layout L) => L.R(562f, 462f, 316f, 54f);
+
+        private static bool ShowsMainButton => !AppUpdater.Busy && (UpdateChecker.HasUpdate || AppUpdater.State == AppUpdater.Stage.Ready);
 
         // ================================================================== recursos
 
@@ -176,9 +243,18 @@ namespace DemonDefencePC
             s_fVersion.DrawOutlined(sb, VersionLabel, new Vector2(gr.Right - vw - m * 1.4f, gr.Bottom - s_fVersion.LineHeight - m),
                 new Color(235, 225, 205) * 0.75f, new Color(10, 6, 20) * 0.75f, Math.Max(1f, s_fVersion.LineHeight / 12f));
 
+            if (AppUpdater.Busy) // descarga en marcha con el panel cerrado: barra pequena bajo el boton
+            {
+                RefreshUpdProgress(time);
+                int bh = Math.Max(4, (int)(r.Y * 0.22f));
+                var mini = new Rectangle((int)(c.X - r.X), (int)(c.Y + r.Y * 1.12f), (int)(2f * r.X), bh);
+                DrawBarFill(sb, mini, Math.Max(1, bh / 5), time);
+            }
+
             if (s_updHover > 0.05f)
             {
-                string tip = has ? "¡Actualización disponible!" : "Actualizaciones";
+                string tip = AppUpdater.Busy ? s_updBarText : AppUpdater.State == AppUpdater.Stage.Ready ? "Actualización lista para instalar"
+                    : has ? "¡Actualización disponible!" : "Actualizaciones";
                 float w = s_fTip.Measure(tip), h = s_fTip.LineHeight;
                 float pad = h * 0.45f;
                 Rectangle dest = DisplayManager.Destination;
@@ -194,16 +270,87 @@ namespace DemonDefencePC
             sb.End();
         }
 
+        // ================================================================== progreso
+
+        private static string Mb(long bytes) => (bytes / 1048576.0).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Textos de la barra (4 veces por segundo como mucho) y relleno suavizado.</summary>
+        private static void RefreshUpdProgress(float time)
+        {
+            AppUpdater.Stage st = AppUpdater.State;
+            float target = AppUpdater.Fraction;
+            s_updBar = target < s_updBar - 0.02f ? target : s_updBar + (target - s_updBar) * 0.2f; // al cambiar de fase vuelve a empezar
+            string key = st + "|" + AppUpdater.Version;
+            if (key == s_updProgKey && time < s_updProgNext) return;
+            s_updProgKey = key;
+            s_updProgNext = time + 0.25f;
+            int pct = (int)(target * 100f);
+            long done = AppUpdater.Done, total = AppUpdater.Total, bps = AppUpdater.BytesPerSecond;
+            switch (st)
+            {
+                case AppUpdater.Stage.Downloading:
+                    s_updBarText = total > 0 ? pct + " %  ·  " + Mb(done) + " / " + Mb(total) + " MB" : Mb(done) + " MB";
+                    s_updProgText = "Descargando la v" + AppUpdater.Version + "...";
+                    if (bps > 0)
+                    {
+                        s_updProgText += "\n" + (bps / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " MB/s";
+                        long left = total > done ? (total - done) / bps : 0;
+                        if (left >= 90) s_updProgText += "  ·  quedan " + (left + 30) / 60 + " min";
+                        else if (left > 0) s_updProgText += "  ·  quedan " + left + " s";
+                    }
+                    else s_updProgText += "\nConectando...";
+                    break;
+                case AppUpdater.Stage.Verifying:
+                    s_updBarText = "Comprobando  ·  " + pct + " %";
+                    s_updProgText = "Comprobando que la descarga está completa...";
+                    break;
+                case AppUpdater.Stage.Preparing:
+                    s_updBarText = "Preparando  ·  " + pct + " %";
+                    s_updProgText = "Preparando los archivos nuevos...";
+                    break;
+                default:
+                    s_updBarText = "100 %";
+                    s_updProgText = "";
+                    break;
+            }
+        }
+
+        /// <summary>Barra maciza: marco oscuro, fondo y relleno naranja con un brillo que la recorre. Dentro de un Begin AlphaBlend.</summary>
+        private static void DrawBarFill(SpriteBatch sb, Rectangle r, int border, float time)
+        {
+            var solid = new Rectangle(64, 64, 1, 1);
+            sb.Draw(s_art.Glow, r, solid, new Color(34, 16, 6));
+            var inner = new Rectangle(r.X + border, r.Y + border, Math.Max(1, r.Width - 2 * border), Math.Max(1, r.Height - 2 * border));
+            sb.Draw(s_art.Glow, inner, solid, new Color(92, 58, 34));
+            int w = (int)(inner.Width * Clamp01(s_updBar));
+            if (w <= 0) return;
+            int half = Math.Max(1, inner.Height / 2);
+            sb.Draw(s_art.Glow, new Rectangle(inner.X, inner.Y, w, inner.Height), solid, new Color(226, 104, 18));
+            sb.Draw(s_art.Glow, new Rectangle(inner.X, inner.Y, w, half), solid, new Color(255, 160, 48));
+            // Brillo suave: franjas finas, mas intensas en el centro.
+            const int Strips = 12;
+            int stripW = Math.Max(1, inner.Height / 5);
+            float sx = inner.X + (time * 0.4f % 1f) * (w + Strips * stripW) - Strips * stripW;
+            for (int i = 0; i < Strips; i++)
+            {
+                int x0 = Math.Max(inner.X, (int)sx + i * stripW), x1 = Math.Min(inner.X + w, (int)sx + (i + 1) * stripW);
+                if (x1 <= x0) continue;
+                float a = (float)Math.Sin((i + 0.5f) / Strips * Math.PI);
+                sb.Draw(s_art.Glow, new Rectangle(x0, inner.Y, x1 - x0, inner.Height), solid, new Color(255, 236, 170) * (0.32f * a * a));
+            }
+        }
+
         // ================================================================== panel
 
         private static void RefreshUpdTexts(UpdateChecker.Result r, bool checking)
         {
-            string key = r.Serial + "|" + r.State + "|" + checking + "|" + s_updFontK;
+            AppUpdater.Stage up = AppUpdater.State;
+            string key = r.Serial + "|" + r.State + "|" + checking + "|" + s_updFontK + "|" + up + "|" + (AppUpdater.Busy ? s_updProgText : "");
             if (key == s_updKey) return;
             s_updKey = key;
             float k = s_updFontK;
 
-            s_updCheckText = checking ? "Comprobando..." : "Comprobar ahora";
+            s_updCheckText = AppUpdater.Busy ? "Cancelar" : checking ? "Comprobando..." : "Comprobar ahora";
             bool known = r.LatestVersion.Length > 0 && r.State != UpdateChecker.CheckState.Offline;
             s_updLatestText = known ? "v" + r.LatestVersion : checking ? "Comprobando..." : "Desconocida";
 
@@ -219,6 +366,13 @@ namespace DemonDefencePC
                 default:
                     status = "No se pudieron comprobar actualizaciones."; s_updStatusColor = InkC; break;
             }
+            if (AppUpdater.Busy) { status = s_updProgText; s_updStatusColor = InkC; }
+#if ANDROID
+            else if (up == AppUpdater.Stage.Ready) { status = "¡Descarga completa! Confirma la instalación en Android."; s_updStatusColor = InkOk; }
+#else
+            else if (up == AppUpdater.Stage.Ready) { status = "¡Descarga completa! El juego se reiniciará."; s_updStatusColor = InkOk; }
+#endif
+            else if (up == AppUpdater.Stage.Error) { status = AppUpdater.Error; s_updStatusColor = InkSel; }
             WrapText(s_fValue, status, 380f * k, s_updStatusLines, 3);
 
             string notes;
@@ -243,6 +397,7 @@ namespace DemonDefencePC
             EnsureUpdResources(sb.GraphicsDevice, k);
             UpdateChecker.Result res = UpdateChecker.Current;
             bool checking = UpdateChecker.IsChecking;
+            RefreshUpdProgress(time);
             RefreshUpdTexts(res, checking);
             bool has = res.State == UpdateChecker.CheckState.UpdateAvailable;
 
@@ -283,8 +438,19 @@ namespace DemonDefencePC
             }
             sb.End();
 
-            // ---- Boton destacado "Descargar actualizacion" (solo si hay version nueva).
-            if (has)
+            // ---- Barra de progreso mientras se descarga, se comprueba o se prepara.
+            if (AppUpdater.Busy)
+            {
+                Rectangle bar = L.R(536f, 466f, 368f, 44f);
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
+                DrawBarFill(sb, bar, Math.Max(2, (int)(3f * k)), time);
+                float bts = Math.Min(1f, bar.Width * 0.9f / Math.Max(1f, s_fValue.Measure(s_updBarText)));
+                DrawCenteredOutlined(sb, s_fValue, s_updBarText, bar, Color.White, OutlineC, Math.Max(1f, 1.8f * k), bts);
+                sb.End();
+            }
+
+            // ---- Boton destacado "Actualizar ahora" (solo si hay version nueva).
+            if (ShowsMainButton)
             {
                 Rectangle d = DownloadRect(L);
                 float pulse = 0.5f + 0.5f * (float)Math.Sin(time * 3.4f);
@@ -295,7 +461,7 @@ namespace DemonDefencePC
                 sb.End();
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
                 sb.Draw(s_art.Plaque, d, s_updHoverBtn == 2 ? Color.White : new Color(255, 226, 190));
-                const string dl = "Descargar actualización";
+                string dl = MainButtonText(res);
                 float ds = Math.Min(1f, d.Width * 0.86f / Math.Max(1f, s_fButton.Measure(dl)));
                 DrawCenteredOutlined(sb, s_fButton, dl, d, s_updHoverBtn == 2 ? new Color(255, 236, 190) : new Color(255, 214, 140), OutlineC, Math.Max(1f, 1.6f * k), ds);
                 sb.End();
@@ -343,6 +509,20 @@ namespace DemonDefencePC
                 new Rectangle(64, 64, 1, 1), new Color(6, 4, 14) * 0.62f);
             DrawCenteredOutlined(sb, s_fHint, UpdHint, hint, new Color(215, 205, 230), new Color(10, 6, 20), Math.Max(1f, 1.2f * k), hs);
             sb.End();
+        }
+
+        private static string s_updBtnText = "", s_updBtnKey = "";
+
+        private static string MainButtonText(UpdateChecker.Result r)
+        {
+            AppUpdater.Stage st = AppUpdater.State;
+            string key = st + "|" + r.Serial;
+            if (key == s_updBtnKey) return s_updBtnText;
+            s_updBtnKey = key;
+            s_updBtnText = st == AppUpdater.Stage.Ready ? "Instalar ahora"
+                : !r.HasPackage ? "Ver en GitHub"
+                : (st == AppUpdater.Stage.Error ? "Reintentar" : "Actualizar") + (r.DownloadSize > 0 ? " (" + Mb(r.DownloadSize) + " MB)" : "");
+            return s_updBtnText;
         }
 
         /// <summary>Etiqueta + ranura de pergamino con el valor centrado (como las filas de opciones, sin flechas).</summary>

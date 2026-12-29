@@ -18,10 +18,25 @@ namespace DemonDefencePC
     public static class UpdateChecker
     {
         /// <summary>Version instalada. Subirla aqui en cada lanzamiento (y crear en GitHub la Release "vX.Y.Z").</summary>
-        public const string CurrentVersion = "1.0.3";
+#if PRUEBA_VERSION
+        public const string CurrentVersion = "1.0.3"; // solo compilaciones de prueba del actualizador
+#else
+        public const string CurrentVersion = "1.0.4";
+#endif
 
+#if PRUEBA_LOCAL
+        public const string Endpoint = "http://127.0.0.1:8099/latest.json"; // solo pruebas: nunca en una Release
+#else
         public const string Endpoint = "https://api.github.com/repos/megaodalis2024-ux/Demon-Defence-PC/releases/latest";
-        private const string UserAgent = "DemonDefencePC";
+#endif
+        internal const string UserAgent = "DemonDefencePC";
+
+        // Cada plataforma usa solo su paquete. La v1.0.0 de Android buscaba ".zip" y acababa bajando la version de PC.
+#if ANDROID
+        public const string PackageExtension = ".apk";
+#else
+        public const string PackageExtension = ".zip";
+#endif
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
         public enum CheckState
@@ -39,8 +54,11 @@ namespace DemonDefencePC
             public string LatestVersion = "";   // sin la "v" inicial, p. ej. "1.1.0"
             public string Notes = "";           // "body" de la Release (notas del parche)
             public string ReleaseUrl = "";      // "html_url"
-            public string DownloadUrl = "";     // primer .zip de "assets" o, si no hay, ReleaseUrl
+            public string DownloadUrl = "";     // paquete de ESTA plataforma; "" si la Release no lo trae
+            public long DownloadSize;           // bytes, segun GitHub
+            public string Sha256 = "";          // huella del paquete, segun GitHub
             public int Serial;                  // cambia con cada comprobacion terminada
+            public bool HasPackage => State == CheckState.UpdateAvailable && DownloadUrl.Length > 0;
         }
 
         private static volatile Result s_result = new Result { State = CheckState.Checking };
@@ -64,7 +82,8 @@ namespace DemonDefencePC
             s_result = new Result
             {
                 State = CheckState.Checking, LatestVersion = prev.LatestVersion, Notes = prev.Notes,
-                ReleaseUrl = prev.ReleaseUrl, DownloadUrl = prev.DownloadUrl, Serial = prev.Serial
+                ReleaseUrl = prev.ReleaseUrl, DownloadUrl = prev.DownloadUrl, DownloadSize = prev.DownloadSize,
+                Sha256 = prev.Sha256, Serial = prev.Serial
             };
             return Task.Run(async () =>
             {
@@ -94,22 +113,22 @@ namespace DemonDefencePC
             if (!TryParseVersion(tag, out Version latest)) return new Result { State = CheckState.Offline };
 
             string releaseUrl = Str(root, "html_url");
-            string download = "";
-#if ANDROID
-            const string preferredExt = ".apk";
-#else
-            const string preferredExt = ".zip";
-#endif
+            string download = "", sha = "";
+            long size = 0;
             if (root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
             {
                 foreach (JsonElement a in assets.EnumerateArray())
                 {
                     string url = Str(a, "browser_download_url");
-                    if (url.EndsWith(preferredExt, StringComparison.OrdinalIgnoreCase)) { download = url; break; }
+                    if (!IsWebUrl(url) || !IsForThisPlatform(Str(a, "name"))) continue;
+                    download = url;
+                    size = a.TryGetProperty("size", out JsonElement sz) && sz.TryGetInt64(out long bytes) ? bytes : 0;
+                    string digest = Str(a, "digest");
+                    if (digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)) sha = digest.Substring(7);
+                    break;
                 }
             }
             if (!IsWebUrl(releaseUrl)) releaseUrl = "";
-            if (!IsWebUrl(download)) download = releaseUrl;
 
             TryParseVersion(CurrentVersion, out Version current);
             return new Result
@@ -118,8 +137,21 @@ namespace DemonDefencePC
                 LatestVersion = Normalize(tag),
                 Notes = Str(root, "body"),
                 ReleaseUrl = releaseUrl,
-                DownloadUrl = download
+                DownloadUrl = download,
+                DownloadSize = size,
+                Sha256 = sha
             };
+        }
+
+        /// <summary>"DemonDefence-Android-v1.0.4.apk" solo vale en Android; "DemonDefence-PC-v1.0.4.zip", solo en PC.</summary>
+        private static bool IsForThisPlatform(string asset)
+        {
+            if (!asset.EndsWith(PackageExtension, StringComparison.OrdinalIgnoreCase)) return false;
+#if ANDROID
+            return true; // un .apk no puede ser de PC
+#else
+            return asset.IndexOf("android", StringComparison.OrdinalIgnoreCase) < 0;
+#endif
         }
 
         private static string Str(JsonElement e, string name) =>
@@ -143,17 +175,20 @@ namespace DemonDefencePC
         }
 
         private static bool IsWebUrl(string url) =>
+#if PRUEBA_LOCAL
+            Uri.TryCreate(url, UriKind.Absolute, out Uri u) && (u.Scheme == Uri.UriSchemeHttps || u.Host == "127.0.0.1");
+#else
             Uri.TryCreate(url, UriKind.Absolute, out Uri u) && u.Scheme == Uri.UriSchemeHttps;
+#endif
 
-        /// <summary>Abre la descarga (o la pagina de la Release) en el navegador del sistema. Devuelve false si no pudo.</summary>
-        public static bool OpenDownload()
+        /// <summary>Abre la pagina de la Release en el navegador (si no trae paquete para esta plataforma). False si no pudo.</summary>
+        public static bool OpenReleasePage()
         {
-            Result r = s_result;
-            string url = IsWebUrl(r.DownloadUrl) ? r.DownloadUrl : r.ReleaseUrl;
+            string url = s_result.ReleaseUrl;
             if (!IsWebUrl(url)) return false;
             try
             {
-                #if ANDROID
+#if ANDROID
                 var intent = new Android.Content.Intent(Android.Content.Intent.ActionView, Android.Net.Uri.Parse(url));
                 intent.AddFlags(Android.Content.ActivityFlags.NewTask);
                 Android.App.Application.Context.StartActivity(intent);

@@ -350,12 +350,14 @@ namespace DemonDefencePC
             Point mp = new Point((int)m.X, (int)m.Y);
             bool moved = mp != s_prevMouse;
             s_prevMouse = mp;
-            bool down = ms.LeftButton == ButtonState.Pressed;
+            // MonoGame da el boton aunque el clic sea en otra ventana: sin el foco no cuenta.
+            bool down = ms.LeftButton == ButtonState.Pressed && s_game.IsActive;
             bool clicked = !down && s_prevMouseDown; // al soltar, como un boton normal
             s_prevMouseDown = down;
 #endif
 
             var ctx = ContextProvider();
+            UpdTick(ctx);
             s_hoverTab = s_hoverArrow = s_hoverBtn = -1;
             if (s_updOpen)
             {

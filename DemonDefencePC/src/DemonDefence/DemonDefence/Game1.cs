@@ -209,6 +209,7 @@ public class Game1 : Game
 		PromotionTitle = base.Content.Load<Texture2D>("PromotionImages/title");
 		DemonDefencePC.OptionsMenu.Init(this);
 		DemonDefencePC.UpdateChecker.StartBackgroundCheck(); // una sola peticion a GitHub, en segundo plano
+		System.Threading.Tasks.Task.Run(DemonDefencePC.AppUpdater.CleanUpInstalled); // restos de la actualizacion anterior
 		DemonDefencePC.PcInput.Init(this);
 		DemonDefencePC.PcToast.Init(this);
 		DemonDefencePC.WorldAtmosphere.LoadContent(GraphicsDevice);
