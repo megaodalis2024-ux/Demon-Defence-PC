@@ -89,7 +89,8 @@ namespace DemonDefencePC
                 if (st == AppUpdater.Stage.Ready)
                 {
                     s_updReadyAt = now;
-                    if (!s_updOpen) PcToast.Show("La actualización está lista: instálala desde el menú principal");
+                    if (ctx == OptionsContext.MainMenu && !IsOpen) OpenUpdates(); // se pidio actualizar: se ve el 100 % y sigue
+                    else if (!s_updOpen) PcToast.Show("La actualización está lista: instálala desde el menú principal");
                 }
                 else if (st == AppUpdater.Stage.Error && !s_updOpen) PcToast.Show(AppUpdater.Error);
             }
@@ -148,7 +149,8 @@ namespace DemonDefencePC
                     UpdMainButton();
                     break;
                 default:
-                    if (!L.Book.Contains(mp)) CloseUpdates(); // clic fuera del libro = cerrar
+                    // Clic fuera del libro = cerrar, pero solo dentro del juego (no en la barra de titulo ni en otra ventana).
+                    if (!L.Book.Contains(mp) && DisplayManager.Destination.Contains(mp)) CloseUpdates();
                     break;
             }
         }

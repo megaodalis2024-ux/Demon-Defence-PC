@@ -352,7 +352,8 @@ namespace DemonDefencePC
             s_prevMouse = mp;
             // MonoGame da el boton aunque el clic sea en otra ventana: sin el foco no cuenta.
             bool down = ms.LeftButton == ButtonState.Pressed && s_game.IsActive;
-            bool clicked = !down && s_prevMouseDown; // al soltar, como un boton normal
+            // Al soltar, como un boton normal. Perder el foco con el boton pulsado (clic en otra ventana) no es un clic.
+            bool clicked = !down && s_prevMouseDown && s_game.IsActive;
             s_prevMouseDown = down;
 #endif
 
