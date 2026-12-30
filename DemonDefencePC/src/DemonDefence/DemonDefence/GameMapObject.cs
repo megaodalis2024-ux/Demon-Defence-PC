@@ -23,6 +23,9 @@ internal class GameMapObject : ToBeatObject
 
 	public int towerLevel;
 
+	/// <summary>PC: numero de dibujo dentro del mundo (0..9), para saber donde apoya su sombra.</summary>
+	internal int pcObjectId = -1;
+
 	private List<int> toweList;
 
 	public override bool init()
@@ -50,6 +53,7 @@ internal class GameMapObject : ToBeatObject
 		currentHealth = life;
 		maxHealth = life;
 		objectCash = cash;
+		pcObjectId = id;
 		string pszSpriteFrameName = "object" + id + ".png";
 		sprite = CCSprite.spriteWithSpriteFrameName(pszSpriteFrameName);
 		addChild(sprite);

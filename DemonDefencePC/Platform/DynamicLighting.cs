@@ -4,12 +4,16 @@
 //        |
 //   [ BattleLightLayer ]  el suelo se multiplica por un tono ambiente crepuscular y cada luz
 //        |                (torres, proyectiles, diamantes) le devuelve su color: suelo x (ambiente + luz)
-//   [ Sombras 2.5D ]      las sombras caen sobre el suelo ya iluminado, en contra del haz de luna o sol
+//   [ Sombras 2.5D ]      las sombras caen sobre el suelo ya iluminado, en contra de la luz del cielo
 //        |                (torres, enemigos, objetos rompibles y escombros; ver BattleShadows.cs)
 //   [ BattleDynamicLightLayer ]  luz de proyectiles y explosiones y reflejos: por encima de las sombras, las lava
 //        |
 //   [ Torres, enemigos ]  cada sprite recibe un tinte de "rebote": ambiente + color de las luces cercanas
 //        |                (via BasicEffect.DiffuseColor, que puede pasar de 1 y aclarar hacia el color)
+//   [ BattleCloudLayer ]  nubes del cielo: oscurecen suelo y unidades, y dejan claros (ver WorldAtmosphere.cs)
+//        |
+//   [ BattleUnitLightLayer ]  luz de proyectiles, rayos y explosiones por encima de las nubes
+//        |
 //   [ BattleGlowLayer ]   halos aditivos suaves alrededor de las luces (brillo perimetral)
 //        |
 //   [ Selector de torres y HUD ]  sin tocar
@@ -39,6 +43,8 @@ namespace DemonDefencePC
         public bool Steady;
         /// <summary>Proyectiles, disparos y explosiones: su luz sobre el suelo va en el mapa de ParticleLighting.</summary>
         public bool Dynamic;
+        /// <summary>Torre o proyectil que la emite: no mueve su propia sombra.</summary>
+        internal CCNode Owner;
         private float m_phase;
 
         public PointLight2D(Vector2 pos, Color col, float radius, float intensity = 1f, bool pulsates = false, float phase = 0f)
@@ -51,6 +57,7 @@ namespace DemonDefencePC
         {
             Position = pos; LightColor = col; Radius = radius; Intensity = intensity; Pulsates = pulsates; m_phase = phase;
             Steady = false;
+            Owner = null;
             Dynamic = false;
         }
 
@@ -111,6 +118,9 @@ namespace DemonDefencePC
             SpriteAmbient = BaseSpriteAmbient * (1f - AmbientDarkening * AmbientDarkeningUnits * night);
             WorldAtmosphere.Configure(i, ref GroundAmbient, ref SpriteAmbient); // luz de luna o de sol del mundo
         }
+
+        /// <summary>Freno de las luces sobre el suelo en los mundos claros: a pleno sol la misma luz lo quemaria a blanco.</summary>
+        internal static float GroundBalance => Math.Min(1f, 0.42f / Math.Max(0.2f, (GroundAmbient.X + GroundAmbient.Y + GroundAmbient.Z) / 3f));
 
         public static bool Enabled => DisplayManager.Settings.DynamicLighting && DisplayManager.Settings.LightingLevel > 0;
 
@@ -199,6 +209,7 @@ namespace DemonDefencePC
                         float level = 1f + 0.14f * Math.Max(0, t.towerLevel);
                         PointLight2D tl = RentLight(c, ColorForTower(t.towerID), 88f * level, 1.05f, pulse, t.towerID);
                         tl.Steady = true;
+                        tl.Owner = t;
                         Lights.Add(tl);
                         break;
                     }
@@ -207,6 +218,7 @@ namespace DemonDefencePC
                         VfxParticleSystem.BulletLight(b, time, out Color bc, out float br, out float bi);
                         PointLight2D bl = RentLight(Center(b.sprite), bc, br, bi);
                         bl.Dynamic = true;
+                        bl.Owner = b;
                         Lights.Add(bl);
                         break;
                     }
@@ -305,7 +317,7 @@ namespace DemonDefencePC
         /// <summary>Tinte de rebote para un sprite cuyo centro esta en pos (coordenadas del tablero).</summary>
         public static Vector3 TintAt(Vector2 pos)
         {
-            Vector3 c = SpriteAmbient + WorldAtmosphere.UnitLight(pos);
+            Vector3 c = SpriteAmbient;
             float lScale = DisplayManager.Settings.LightingScale;
             foreach (PointLight2D l in Lights)
             {
@@ -426,16 +438,16 @@ namespace DemonDefencePC
             if (!Enabled || !ParticleLighting.Ready) return;
             CCApplication app = CCApplication.sharedApplication();
             using (new DrawScope(app.basicEffect, app.GraphicsDevice))
-                ParticleLighting.DrawUnits(app.basicEffect, app.GraphicsDevice, ModulateAddBlend);
+                ParticleLighting.DrawUnits(app.basicEffect, app.GraphicsDevice, ModulateAddBlend, AddBlend);
         }
 
-        /// <summary>Haz de luna o sol sobre torres y enemigos (BattleBeamLayer).</summary>
-        internal static void DrawBeams()
+        /// <summary>Nubes del cielo sobre suelo, torres, enemigos y rompibles (BattleCloudLayer).</summary>
+        internal static void DrawClouds()
         {
             if (!Enabled) return;
             CCApplication app = CCApplication.sharedApplication();
             using (new DrawScope(app.basicEffect, app.GraphicsDevice))
-                WorldAtmosphere.DrawBeams(app.basicEffect, app.GraphicsDevice);
+                WorldAtmosphere.DrawClouds(app.basicEffect, app.GraphicsDevice);
         }
 
         private static Color Scaled(Color c, float k)
@@ -467,7 +479,7 @@ namespace DemonDefencePC
                 //    (mismo orden de mezcla que antes) y con un dodecagono en vez de un cuadrado: las esquinas que se
                 //    quitan valen 0 en la textura radial, asi que el resultado es el mismo con un 20 % menos de pixeles.
                 gd.BlendState = ModulateAddBlend;
-                float lScale = DisplayManager.Settings.LightingScale;
+                float lScale = DisplayManager.Settings.LightingScale * GroundBalance;
                 float k = (GroundLightStrength * lScale) / Math.Max(0.2f, (GroundAmbient.X + GroundAmbient.Y + GroundAmbient.Z) / 3f);
                 BeginDiscs();
                 foreach (PointLight2D l in Lights)
@@ -486,11 +498,7 @@ namespace DemonDefencePC
                     if (HotCore(l, k, out float r, out Color core)) AddDisc(l.Position.X, l.Position.Y, r, core);
                 }
                 FlushDiscs(fx, gd, s_radial);
-
-                // Sombras de nubes y mancha de luna o sol, despues de las luces de las torres.
-                WorldAtmosphere.DrawGround(fx, gd, ModulateAddBlend);
             }
-            WorldShadows.Advance(); // con la luz del mundo y las luces del fotograma ya en su sitio
             TintActive = true;
         }
 
@@ -659,8 +667,11 @@ namespace DemonDefence
     {
         public override void draw()
         {
-            if (!DemonDefencePC.DynamicLighting.Enabled || parent == null) return;
-            DemonDefencePC.DynamicLighting.DrawGround(parent);
+            if (parent == null) return;
+            if (DemonDefencePC.DynamicLighting.Enabled) DemonDefencePC.DynamicLighting.DrawGround(parent);
+            // Cielo y luces del fotograma, ya en su sitio: las sombras se resuelven con ellos.
+            DemonDefencePC.WorldAtmosphere.Advance();
+            DemonDefencePC.WorldShadows.Advance();
         }
     }
 
@@ -670,10 +681,10 @@ namespace DemonDefence
         public override void draw() => DemonDefencePC.DynamicLighting.DrawDynamicGround();
     }
 
-    /// <summary>Haz de luz del mundo: encima de torres y enemigos, debajo de las particulas y del HUD.</summary>
-    internal class BattleBeamLayer : CCNode
+    /// <summary>Nubes: encima de torres, enemigos y rompibles; debajo de la luz de proyectiles y explosiones y del HUD.</summary>
+    internal class BattleCloudLayer : CCNode
     {
-        public override void draw() => DemonDefencePC.DynamicLighting.DrawBeams();
+        public override void draw() => DemonDefencePC.DynamicLighting.DrawClouds();
     }
 
     /// <summary>Encima de torres y enemigos, por debajo del selector de torres y del HUD.</summary>

@@ -126,34 +126,33 @@ namespace DemonDefencePC
                 if (node == null || !node.visible) continue;
                 switch (node)
                 {
-                    case Tower t when t.towerBase != null || t.sprite != null:
+                    case Tower t when t.sprite != null && t.sprite.visible:
                     {
-                        Vector2 foot = WorldShadows.VisibleFoot(t.towerBase ?? t.sprite, WorldShadows.TowerFoot, out float w, out float h);
-                        ShadowSample shadow = WorldShadows.At(foot);
-                        if (t.towerBase != null && t.sprite != null) h = Math.Max(h, t.sprite.contentSize.height * 0.8f);
+                        Vector2 foot = ShadowAnchor.Of(t, out float half, out float w, out float h);
+                        ShadowSample shadow = WorldShadows.Resolve(t.sprite, foot, t);
                         if (cast) PushSoft(ref quads, foot, w, h, shadow, tp.AoTint);
-                        PushContact(ref quads, foot, w * 0.68f, 0.44f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
+                        PushContact(ref quads, foot, ContactRadius(half, w), 0.44f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
                         break;
                     }
                     case Enemy e when e.sprite != null && e.sprite.visible:
                     {
-                        Vector2 foot = FootOf(e.sprite, Math.Min(0.22f, e.sprite.anchorPoint.y), out float w, out _);
-                        PushContact(ref quads, foot, Math.Max(15f, w * 0.52f), 0.44f, WorldShadows.KeepAt(foot), tp.AoTint, aoStrength * 0.92f, 0f);
+                        Vector2 foot = ShadowAnchor.Of(e.sprite, ShadowAnchor.EnemyFoot(e), out float w, out _);
+                        PushContact(ref quads, foot, Math.Max(15f, w * 0.52f), 0.44f, Keep(e.sprite, foot, cast), tp.AoTint, aoStrength * 0.92f, 0f);
                         break;
                     }
                     case CCSprite s when s.tag == BattleScene.fishTag: // el personaje que se defiende
                     {
-                        Vector2 foot = FootOf(s, WorldShadows.ObjectFoot, out float w, out _);
-                        PushContact(ref quads, foot, w * 0.52f, 0.42f, WorldShadows.KeepAt(foot), tp.AoTint, aoOuter, 0f);
+                        Vector2 foot = ShadowAnchor.Of(s, ShadowAnchor.FishFoot, out float w, out _);
+                        PushContact(ref quads, foot, w * 0.52f, 0.42f, Keep(s, foot, cast), tp.AoTint, aoOuter, 0f);
                         break;
                     }
                     case GameMapObject obj when obj.sprite != null && obj.sprite.visible && obj.currentHealth > 0f:
                     {
                         // Proporcional a lo que se ve del objeto, no a su casilla: una calabaza no lleva la mancha de un ataud.
-                        Vector2 foot = WorldShadows.VisibleFoot(obj.sprite, WorldShadows.ObjectFoot, out float w, out float h);
-                        ShadowSample shadow = WorldShadows.At(foot);
+                        Vector2 foot = ShadowAnchor.Of(obj, out float half, out float w, out float h);
+                        ShadowSample shadow = WorldShadows.Resolve(obj.sprite, foot);
                         if (cast) PushSoft(ref quads, foot, w, h, shadow, tp.AoTint);
-                        PushContact(ref quads, foot, w * 0.62f, 0.42f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
+                        PushContact(ref quads, foot, ContactRadius(half, w), 0.42f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
                         break;
                     }
                 }
@@ -245,6 +244,11 @@ namespace DemonDefencePC
             }
         }
 
+        /// <summary>Medio ancho de la mancha de contacto: el del apoyo real, con algo de margen, sin salirse de lo que se ve.</summary>
+        private static float ContactRadius(float half, float width) => Math.Min(half * 1.25f + 5f, width * 0.66f);
+
+        private static float Keep(CCSprite s, Vector2 foot, bool cast) => cast ? WorldShadows.Resolve(s, foot).Keep : 1f;
+
         /// <summary>Sombra de contacto: mancha pegada al pie y, si core > 0, un nucleo mas oscuro justo debajo.</summary>
         private static void PushContact(ref int quads, Vector2 foot, float rx, float flat, float keep, Color tint, float outer, float core)
         {
@@ -255,7 +259,7 @@ namespace DemonDefencePC
         }
 
         /// <summary>Parte difusa de la sombra proyectada: nace oscura en el pie y se pierde en la direccion de la sombra. Domina
-        /// en penumbra; dentro de la mancha de luz manda la silueta nitida de BattleShadowLayer.</summary>
+        /// bajo las nubes; en los claros manda la silueta nitida de BattleShadowLayer.</summary>
         private static void PushSoft(ref int quads, Vector2 foot, float width, float height, in ShadowSample shadow, Color tint)
         {
             float slope = shadow.Vector.Length();
@@ -280,15 +284,6 @@ namespace DemonDefencePC
                 (byte)(tint.G * alpha),
                 (byte)(tint.B * alpha),
                 (byte)(alpha * 255f));
-        }
-
-        private static Vector2 FootOf(CCSprite s, float footFrac, out float width, out float height)
-        {
-            CCSize size = s.contentSize;
-            width = size.width * Math.Abs(s.scaleX);
-            height = size.height * Math.Abs(s.scaleY);
-            Vector2 center = Vector2.Transform(new Vector2(size.width * 0.5f, size.height * 0.5f), s.nodeToWorldMatrix());
-            return new Vector2(center.X, center.Y - (0.5f - footFrac) * height);
         }
 
         private static void PushQuad(ref int quads, float cx, float cy, float rx, float ry, Color col, float maxU = 1f)

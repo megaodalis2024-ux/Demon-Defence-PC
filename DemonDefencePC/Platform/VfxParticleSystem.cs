@@ -1052,16 +1052,13 @@ namespace DemonDefencePC
             return q;
         }
 
-        private static readonly Vector2 BoardCenter = new Vector2(400f, 240f);
         /// <summary>Lo que se aleja la sombra de un fragmento por cada unidad de altura, y altura a la que desaparece.</summary>
-        private const float ShadowDrift = 0.45f, ShadowCeiling = 110f;
+        private const float ShadowDrift = 0.62f, ShadowCeiling = 110f;
 
         private static int BuildShadows()
         {
             int q = 0;
             Vector4 uv = CellUv(CellGlow);
-            // Misma luz que torres y objetos: cuanto mas alto vuela el fragmento, mas lejos cae su sombra.
-            Vector2 away = WorldAtmosphere.TowardsLight(BoardCenter) * -ShadowDrift;
             for (int i = 0; i < s_count; i++)
             {
                 ref Particle p = ref s_p[i];
@@ -1071,8 +1068,10 @@ namespace DemonDefencePC
                 float low = MathHelper.Clamp(1f - p.Pos.Z / ShadowCeiling, 0f, 1f);
                 float a = ((p.Flags & PF.Additive) != 0 ? 0.22f : 0.50f) * low * (1f - t * t);
                 if (a <= 0.01f) continue;
-                Vector2 ground = new Vector2(p.Pos.X, p.Pos.Y - 1f) + away * p.Pos.Z;
-                a *= WorldShadows.KeepAt(ground);
+                Vector2 ground = new Vector2(p.Pos.X, p.Pos.Y - 1f);
+                // Mismas luces que torres y objetos: cuanto mas alto vuela el fragmento, mas lejos cae su sombra.
+                ground += WorldShadows.DebrisShadow(ground, out float keep) * (ShadowDrift * p.Pos.Z);
+                a *= keep;
                 float size = MathHelper.Lerp(p.Size0, p.Size1, t) * (0.7f + 1.1f * low);
                 var col = new Color(0f, 0f, 0f, a);
                 q = WriteQuad(s_shadowVerts, q, ground, new Vector2(size * 0.75f, 0f), new Vector2(0f, size * 0.48f), col, uv);

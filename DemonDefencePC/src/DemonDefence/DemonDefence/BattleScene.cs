@@ -276,13 +276,14 @@ internal class BattleScene : CCLayer
 		loadEnemyData();
 		// PC: orden del suelo (mismo zOrder: se dibujan en el orden en que se anaden).
 		DemonDefencePC.WorldShadows.Reset();
-		addChild(new BattleLightLayer(), zOrderPath + 1);        // ambiente, luz de torres, nubes y mancha de luna o sol
+		addChild(new BattleLightLayer(), zOrderPath + 1);        // tono del cielo y luz de las torres
 		addChild(new BattleShadowLayer(), zOrderPath + 1);       // sombras de torres, enemigos y rompibles
 		addChild(new BattleContactAoLayer(), zOrderPath + 1);    // sombra difusa y de contacto
 		addChild(new VfxShadowLayer(), zOrderPath + 1);          // sombras de escombros y chispas
-		addChild(new BattleDynamicLightLayer(), zOrderPath + 1); // proyectiles y explosiones: su luz lava las sombras
-		addChild(new BattleUnitLightLayer(), zorderTowerSelecter - 3);
-		addChild(new BattleBeamLayer(), zorderTowerSelecter - 3);
+		addChild(new BattleDynamicLightLayer(), zOrderPath + 1); // rebote en el suelo de proyectiles y explosiones, y reflejos
+		// Torres, enemigos, rompibles y proyectiles van aqui, ordenados por Y (zOrderTowerAdjust).
+		addChild(new BattleCloudLayer(), zorderTowerSelecter - 101); // nubes: sombra sobre suelo y unidades
+		addChild(new BattleUnitLightLayer(), zorderTowerSelecter - 3); // luz de proyectiles, rayos y explosiones, sobre las nubes
 		addChild(new VfxLayer(), zorderTowerSelecter - 2);
 		addChild(new BattleGlowLayer(), zorderTowerSelecter - 1);
 		createTopBar();

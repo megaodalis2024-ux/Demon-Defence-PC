@@ -1,19 +1,16 @@
-// Lumbrera de cada mundo: un claro de luna (fria) o de sol bajo (calida) que recorre el mapa.
+// Cielo de cada mundo: luz de sol o de luna que cubre TODO el mapa, partida por nubes que pasan.
 //
-//  - Dos focos que se relevan. Cada uno entra, recorre el tablero con ondas de frecuencias distintas en X y en Y, se
-//    atenua y vuelve a entrar por otro sitio con otro recorrido: nunca se repite el mismo dibujo.
-//  - MANCHA: se dibuja sobre el suelo y el camino, dentro de DynamicLighting.DrawGround: por debajo de sombras, torres,
-//    enemigos y particulas, que quedan de pie encima de la luz.
-//  - SOMBRAS: la direccion del haz (TowardsLight) y la mancha (ShadowPool) deciden las de todo el tablero (WorldShadows).
-//  - HAZ: cae desde un punto lejano fijo hasta el centro de su mancha (por eso se inclina segun donde este). Va por encima
-//    de torres y enemigos, pero por debajo de las particulas y del HUD: no les lava el color.
-//  - NUBES: una penumbra suave que se desplaza en sentido contrario y se abre donde da la luz.
-//  - Las motas ambientales brillan mas al cruzar la luz (LightAt) y las unidades se aclaran sobre la mancha (UnitLight).
+//  - LUZ COMPLETA: el tono del suelo (Ground) ya es el del mundo a plena luz; no hay focos, conos ni manchas.
+//  - NUBES: dos capas de ruido organico que encaja consigo mismo por los cuatro lados, cada una con su tamano, su giro y
+//    su viento. Donde hay nube oscurecen suelo Y unidades; en los claros dejan pasar un poco mas de luz del color del
+//    cielo. En el fondo marino la segunda capa son causticas; en el espacio, velos de nebulosa muy tenues.
+//  - ORDEN: se dibujan encima de torres, enemigos y rompibles, y debajo de la luz de proyectiles y explosiones, de las
+//    particulas y del HUD (BattleCloudLayer). Cerca de una explosion la nube se aclara: su luz manda.
+//  - SOMBRAS: SkyShadow() da la direccion de la luz del cielo, con una deriva muy lenta, y CloudAt() cuanta nube hay
+//    encima de un punto. Lee una copia pequena de las mismas nubes en memoria: O(1), sin tocar la grafica.
 //
-// La luz multiplica el color del suelo y lo que suma lo hace en modo "pantalla" (suma menos cuanto mas claro es el
-// destino): no lleva nada a blanco. Las tres texturas se crean una sola vez y no hay asignaciones por fotograma.
-//
-// Solo dibujo: no lee ni escribe nada de la logica del juego. Sigue el medidor "Iluminacion" de las opciones.
+// Cada capa es una sola pasada: destino x (1 + luz x claro - sombra x nube). Las texturas se crean una vez en LoadContent
+// y no hay asignaciones por fotograma. Solo dibujo: no lee ni escribe nada de la logica del juego.
 //
 // PARA AJUSTAR: WorldLight (todos los mundos a la vez) y la tabla Presets (un mundo).
 using System;
@@ -22,107 +19,98 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace DemonDefencePC
 {
-    /// <summary>Ajustes generales de la lumbrera. 1 = valor de referencia en los multiplicadores.</summary>
+    /// <summary>Ajustes generales del cielo. 1 = valor de referencia.</summary>
     public static class WorldLight
     {
-        /// <summary>Velocidad del recorrido (1 = unos 25 px/s de media; 0 = quieto).</summary>
+        /// <summary>Velocidad del viento que mueve las nubes (0 = quietas).</summary>
         public static float Speed = 1f;
-        /// <summary>Fuerza de la mancha sobre el suelo (0..1).</summary>
-        public static float GroundLightOpacity = 0.75f;
-        /// <summary>Opacidad del haz que cae del cielo (0..1).</summary>
-        public static float BeamOpacity = 0.36f;
-        /// <summary>Ritmo de la "respiracion" de intensidad y tamano.</summary>
-        public static float PulseSpeed = 1f;
-        /// <summary>Tamano de la mancha y del haz.</summary>
-        public static float LightScale = 1f;
-        /// <summary>Oscuridad maxima de las sombras de nubes (0..1).</summary>
-        public static float CloudOpacity = 0.30f;
+        /// <summary>Oscuridad de la sombra de las nubes.</summary>
+        public static float CloudOpacity = 1f;
+        /// <summary>Luz que entra por los claros.</summary>
+        public static float ClearLight = 1f;
     }
 
     public enum AtmosphereKind { Moonlight, Sunlight }
 
-    /// <summary>Ambiente de un mundo. Moon() y Sun() dan los valores base; en la tabla se cambia lo que haga falta.</summary>
+    /// <summary>Dibujo de la segunda capa de nubes.</summary>
+    public enum SkyDetail { Clouds, Caustics, Nebula }
+
+    /// <summary>Cielo de un mundo. Moon() y Sun() dan los valores base; en la tabla se cambia lo que haga falta.</summary>
     public sealed class WorldAtmospherePreset
     {
         public string World;
         public AtmosphereKind Kind;
-        /// <summary>Tinte del suelo: multiplica al ambiente del mundo.</summary>
-        public Vector3 Tint;
-        public Vector3 LightColor;
-        /// <summary>Fuerza de la mancha y del haz en este mundo (multiplica a WorldLight).</summary>
-        public float Ground, Beam;
-        /// <summary>Inclinacion del haz en el centro del tablero, en grados sobre la horizontal (90 = vertical).</summary>
-        public float BeamAngle;
-        /// <summary>La luz viene de la derecha. Las sombras la siguen solas (WorldShadows).</summary>
-        public bool FromRight;
-        /// <summary>Oscurecimiento de la esquina opuesta y de los bordes, y color de esa sombra (tambien el de las nubes).</summary>
-        public float Penumbra, EdgeVignette;
-        public Vector3 ShadeColor;
-        /// <summary>Cuanto aclara la mancha a torres y enemigos.</summary>
-        public float UnitLight;
+        public SkyDetail Detail;
+        /// <summary>Tono del suelo en todo el mapa, a plena luz de este cielo.</summary>
+        public Vector3 Ground;
+        /// <summary>Color de la luz que entra por los claros de cada capa.</summary>
+        public Vector3 LightColor, DetailColor;
+        /// <summary>Luz de los claros y oscuridad bajo las nubes: capa principal y capa de detalle.</summary>
+        public float Clear, Shade, DetailClear, DetailShade;
+        /// <summary>Direccion en la que caen las sombras, en grados (0 = derecha, -90 = hacia la camara).</summary>
+        public float ShadowAngle;
+        /// <summary>Viento, en unidades del tablero por segundo.</summary>
+        public Vector2 Wind;
         public Color MoteColor;
         public int Motes;
         public float MoteSpeed;
 
-        public static WorldAtmospherePreset Moon(string world) => new WorldAtmospherePreset
+        public static WorldAtmospherePreset Moon(string world, float r, float g, float b) => new WorldAtmospherePreset
         {
-            World = world, Kind = AtmosphereKind.Moonlight,
-            Tint = new Vector3(0.97f, 1.02f, 1.10f),
-            LightColor = new Vector3(0.70f, 0.86f, 1f), Ground = 1f, Beam = 1f, BeamAngle = 56f,
-            Penumbra = 0.24f, EdgeVignette = 0.36f, ShadeColor = new Vector3(0.03f, 0.05f, 0.12f),
-            UnitLight = 0.22f, MoteColor = new Color(190, 220, 255), Motes = 12, MoteSpeed = 7f
+            World = world, Kind = AtmosphereKind.Moonlight, Ground = new Vector3(r, g, b),
+            LightColor = new Vector3(0.72f, 0.88f, 1f), DetailColor = new Vector3(0.72f, 0.88f, 1f),
+            Clear = 0.30f, Shade = 0.44f, DetailClear = 0.10f, DetailShade = 0.18f,
+            ShadowAngle = -31f, Wind = new Vector2(17f, 5f),
+            MoteColor = new Color(190, 220, 255), Motes = 12, MoteSpeed = 7f
         };
 
-        public static WorldAtmospherePreset Sun(string world) => new WorldAtmospherePreset
+        public static WorldAtmospherePreset Sun(string world, float r, float g, float b) => new WorldAtmospherePreset
         {
-            World = world, Kind = AtmosphereKind.Sunlight,
-            Tint = new Vector3(1.10f, 1.01f, 0.90f),
-            LightColor = new Vector3(1f, 0.76f, 0.40f), Ground = 1f, Beam = 1f, BeamAngle = 52f,
-            Penumbra = 0.22f, EdgeVignette = 0.38f, ShadeColor = new Vector3(0.10f, 0.05f, 0.06f),
-            UnitLight = 0.22f, MoteColor = new Color(255, 214, 140), Motes = 14, MoteSpeed = 10f
+            World = world, Kind = AtmosphereKind.Sunlight, Ground = new Vector3(r, g, b),
+            LightColor = new Vector3(1f, 0.84f, 0.56f), DetailColor = new Vector3(1f, 0.84f, 0.56f),
+            Clear = 0.24f, Shade = 0.44f, DetailClear = 0.08f, DetailShade = 0.18f,
+            ShadowAngle = -36f, Wind = new Vector2(20f, 6f),
+            MoteColor = new Color(255, 214, 140), Motes = 14, MoteSpeed = 10f
         };
     }
 
     public static class WorldAtmosphere
     {
-        /// <summary>Un ambiente por mundo, en el orden del juego (0..9).</summary>
+        /// <summary>Un cielo por mundo, en el orden del juego (0..9).</summary>
         public static readonly WorldAtmospherePreset[] Presets = BuildPresets();
 
         private static WorldAtmospherePreset[] BuildPresets()
         {
             var p = new[]
             {
-                WorldAtmospherePreset.Moon("Cementerio embrujado"),
-                WorldAtmospherePreset.Moon("Mundo helado"),
-                WorldAtmospherePreset.Moon("Espacio"),
-                WorldAtmospherePreset.Sun("Inframundo de lava"),
-                WorldAtmospherePreset.Sun("Costa pirata"),
-                WorldAtmospherePreset.Sun("Antigua China"),
-                WorldAtmospherePreset.Sun("Selva prehistorica"),
-                WorldAtmospherePreset.Moon("Fondo marino"),
-                WorldAtmospherePreset.Sun("Desierto de Egipto"),
-                WorldAtmospherePreset.Sun("Ruinas mayas"),
+                WorldAtmospherePreset.Moon("Cementerio embrujado", 0.57f, 0.66f, 0.92f),
+                WorldAtmospherePreset.Moon("Mundo helado", 0.62f, 0.71f, 0.88f),
+                WorldAtmospherePreset.Moon("Espacio", 0.54f, 0.54f, 0.80f),
+                WorldAtmospherePreset.Sun("Inframundo de lava", 0.90f, 0.71f, 0.61f),
+                WorldAtmospherePreset.Moon("Costa pirata", 0.59f, 0.70f, 0.93f),
+                WorldAtmospherePreset.Sun("Antigua China", 0.90f, 0.81f, 0.71f),
+                WorldAtmospherePreset.Sun("Selva prehistorica", 0.88f, 0.91f, 0.74f),
+                WorldAtmospherePreset.Moon("Fondo marino", 0.60f, 0.80f, 0.97f),
+                WorldAtmospherePreset.Sun("Desierto de Egipto", 0.88f, 0.79f, 0.65f),
+                WorldAtmospherePreset.Sun("Ruinas mayas", 0.89f, 0.83f, 0.70f),
             };
-            // Hielo: el fondo ya es claro y azul, la luz es mas blanca y floja.
-            p[1].LightColor = new Vector3(0.80f, 0.91f, 1f); p[1].Ground = 0.66f; p[1].Beam = 1.1f;
-            // Espacio: luz de estrella, plateada tirando a violeta.
-            p[2].LightColor = new Vector3(0.80f, 0.80f, 1f); p[2].Tint = new Vector3(1f, 0.99f, 1.08f); p[2].MoteColor = new Color(215, 215, 255);
-            // Inframundo: no hay sol; resplandor rojizo de la lava.
-            p[3].LightColor = new Vector3(1f, 0.50f, 0.24f); p[3].Ground = 0.9f; p[3].Beam = 0.8f; p[3].Tint = new Vector3(1.06f, 0.98f, 0.94f);
-            p[3].ShadeColor = new Vector3(0.10f, 0.02f, 0.02f); p[3].MoteColor = new Color(255, 160, 90);
-            // Fondo marino: claridad verdeazulada que baja de la superficie, mas vertical.
-            p[7].LightColor = new Vector3(0.60f, 0.95f, 1f); p[7].Ground = 1.25f; p[7].Beam = 1.25f; p[7].BeamAngle = 70f;
-            p[7].MoteColor = new Color(170, 235, 255); p[7].MoteSpeed = 5f;
-            // Egipto: la arena ya es clara y dorada; menos tinte y menos luz para que el fuego siga destacando.
-            p[8].Tint = new Vector3(1.04f, 0.98f, 0.92f); p[8].Ground = 0.72f; p[8].Beam = 0.85f;
-            // Costa pirata: tinte minimo para que el mar siga siendo azul; la calidez la pone la luz.
-            p[4].Tint = new Vector3(1.04f, 1f, 0.98f); p[4].Ground = 0.78f;
+            // Hielo: el suelo ya es casi blanco; menos luz en los claros para no quemarlo.
+            p[1].Clear = 0.15f; p[1].LightColor = p[1].DetailColor = new Vector3(0.82f, 0.92f, 1f);
+            // Espacio: velos de nebulosa lentos y tenues, violeta y turquesa.
+            p[2].Detail = SkyDetail.Nebula; p[2].LightColor = new Vector3(0.86f, 0.70f, 1f); p[2].DetailColor = new Vector3(0.50f, 0.88f, 1f);
+            p[2].Clear = 0.20f; p[2].Shade = 0.24f; p[2].DetailClear = 0.13f; p[2].DetailShade = 0.10f; p[2].Wind = new Vector2(9f, -4f);
+            p[2].MoteColor = new Color(215, 215, 255);
+            // Inframundo: el sol llega rojizo a traves de la ceniza, con nubes mas densas.
+            p[3].LightColor = p[3].DetailColor = new Vector3(1f, 0.66f, 0.42f); p[3].Shade = 0.48f; p[3].MoteColor = new Color(255, 160, 90);
+            // Fondo marino: ondas amplias de claridad y, encima, la red de causticas de la superficie.
+            p[7].Detail = SkyDetail.Caustics; p[7].LightColor = new Vector3(0.55f, 0.90f, 1f); p[7].DetailColor = new Vector3(0.62f, 1f, 0.96f);
+            p[7].Clear = 0.16f; p[7].Shade = 0.24f; p[7].DetailClear = 0.42f; p[7].DetailShade = 0.05f; p[7].ShadowAngle = -48f;
+            p[7].Wind = new Vector2(11f, 7f); p[7].MoteColor = new Color(170, 235, 255); p[7].MoteSpeed = 5f;
+            // Egipto: arena clara y dorada; los claros justos para que el fuego siga destacando.
+            p[8].Clear = 0.17f; p[8].Shade = 0.45f;
             return p;
         }
 
-        // ---- limites generales ----
-        /// <summary>Ningun canal del ambiente baja de aqui: de noche se ve oscuro, nunca negro plano.</summary>
-        private const float MinAmbient = 0.28f;
         /// <summary>Tope de motas. En Android la mitad.</summary>
 #if ANDROID
         internal const int MaxMotes = 8;
@@ -130,30 +118,11 @@ namespace DemonDefencePC
         internal const int MaxMotes = 16;
 #endif
 
-        // ---- focos ----
-        private const int FocusCount = 2;
-        /// <summary>Segundos que dura el recorrido de un foco; el otro va medio ciclo desfasado, asi siempre hay uno pleno.</summary>
-        private const double Cycle = 38.0;
-        /// <summary>Semiejes de la mancha: a lo largo de la luz y a lo ancho.</summary>
-        private const float PoolLength = 178f, PoolWidth = 122f;
-        private const float MaxYield = 0.45f;
-        private const float SourceDistance = 1700f, BeamTop = 880f;
-
-        private struct Focus
-        {
-            public Vector2 Center, Up, Side; // centro de la mancha, direccion hacia el origen de la luz y su perpendicular
-            public float Length, Width, Power;
-        }
-        private static readonly Focus[] s_focus = new Focus[FocusCount];
-        private static double s_time, s_lastClock;
-        /// <summary>Cuanto conserva cada mancha cuando cae sobre luces de torres (1 = todo). Cambia despacio.</summary>
-        private static readonly float[] s_yield = { 1f, 1f };
-
         private static WorldAtmospherePreset s_preset;
-        private static Vector2 s_source;
+        private static double s_time, s_lastClock;
         private static bool s_drawn;
 
-        /// <summary>True si este frame ya se dibujo (incluye la vineta de los bordes, que PostProcess no repite).</summary>
+        /// <summary>True si este frame ya se dibujo el cielo (incluye la caida de luz de los bordes, que PostProcess no repite).</summary>
         internal static bool TakeDrawn() { bool d = s_drawn; s_drawn = false; return d; }
 
         /// <summary>Interruptor general (comparaciones y pruebas).</summary>
@@ -161,220 +130,207 @@ namespace DemonDefencePC
 
         public static WorldAtmospherePreset Current => s_preset;
 
-        /// <summary>1 con la iluminacion al 60 % o mas. Con el medidor bajo se queda en algo mas de la mitad: es la luz del
-        /// mundo, no un destello; para quitarla se apaga la iluminacion dinamica.</summary>
+        private static bool Active => Enabled && s_preset != null && DynamicLighting.Enabled;
+
+        /// <summary>1 con la iluminacion al 60 % o mas. Con el medidor bajo se queda en algo mas de la mitad.</summary>
         private static float Strength => 0.55f + 0.45f * Math.Min(1f, DisplayManager.Settings.LightingScale / 0.6f);
 
-        /// <summary>Al entrar en un mundo: elige su preset y ajusta el tono ambiente del suelo y de los sprites.</summary>
+        /// <summary>Al entrar en un mundo: elige su cielo y pone el tono del suelo y de los sprites.</summary>
         internal static void Configure(int themeId, ref Vector3 ground, ref Vector3 sprites)
         {
             s_preset = Presets[Math.Clamp(themeId, 0, Presets.Length - 1)];
-            float a = MathHelper.ToRadians(s_preset.BeamAngle);
-            s_source = new Vector2(400f + (s_preset.FromRight ? 1f : -1f) * (float)Math.Cos(a) * SourceDistance, 240f + (float)Math.Sin(a) * SourceDistance);
-            // Empieza con un foco ya encendido y en un ciclo distinto cada vez.
-            s_time = Cycle * (0.3 + (long)(PcTime.Seconds * 1000.0) % 500);
+            // Cada partida empieza con otras nubes.
+            s_time = (long)(PcTime.Seconds * 1000.0) % 9000;
             s_lastClock = PcTime.Seconds;
-            BuildShade();
-            MoveLights();
+            MoveSky();
             if (!Enabled) return;
-            ground = Vector3.Max(ground * s_preset.Tint, new Vector3(MinAmbient));
-            sprites *= Vector3.Lerp(Vector3.One, s_preset.Tint, 0.2f); // casi nada: los sprites conservan su color
+            ground = s_preset.Ground;
+            sprites = Vector3.Lerp(sprites, Vector3.One, s_preset.Kind == AtmosphereKind.Sunlight ? 0.45f : 0.15f);
         }
 
-        // ------------------------------------------------------------------ movimiento
+        // ------------------------------------------------------------------ cielo en movimiento
 
-        private static float Hash(double cycle, int focus, int n)
+        /// <summary>Colocacion de una capa sobre el tablero: uv = giro x punto / tamano + desplazamiento.</summary>
+        private struct Layer
         {
-            double v = Math.Sin(cycle * 127.1 + focus * 311.7 + n * 74.7) * 43758.5453;
-            return (float)(v - Math.Floor(v));
+            public float Cos, Sin, Tile; // giro propio (las repeticiones nunca se alinean) y tamano
+            public float U, V;
+
+            public Layer(float degrees, float tile)
+            {
+                Cos = (float)Math.Cos(MathHelper.ToRadians(degrees)); Sin = (float)Math.Sin(MathHelper.ToRadians(degrees));
+                Tile = tile; U = V = 0f;
+            }
+
+            /// <summary>Lleva la capa a donde la ha empujado el viento. En double y sin la parte entera: no pierde precision.</summary>
+            public void Move(double x, double y)
+            {
+                double u = -(Cos * x + Sin * y) / Tile, v = -(Cos * y - Sin * x) / Tile;
+                U = (float)(u - Math.Floor(u)); V = (float)(v - Math.Floor(v));
+            }
+
+            public Vector2 Uv(float x, float y) => new Vector2((Cos * x + Sin * y) / Tile + U, (Cos * y - Sin * x) / Tile + V);
         }
-        private static float Pick(double cycle, int focus, int n, float a, float b) => a + (b - a) * Hash(cycle, focus, n);
 
-        private static void Advance()
+        private static Layer s_main = new Layer(-14f, 1500f), s_detail = new Layer(37f, 860f);
+        private static Vector2 s_shadowDir = new Vector2(0.84f, -0.54f);
+
+        /// <summary>Una vez por fotograma, antes de dibujar ninguna sombra.</summary>
+        internal static void Advance()
         {
-            double now = PcTime.Seconds, dt = Math.Clamp(now - s_lastClock, 0.0, 0.1); // un tiron no hace saltar la luz
-            s_time += dt * WorldLight.Speed;
+            double now = PcTime.Seconds;
+            s_time += Math.Clamp(now - s_lastClock, 0.0, 0.1) * WorldLight.Speed; // un tiron no hace saltar el cielo
             s_lastClock = now;
-            MoveLights();
-            YieldToTowers((float)dt);
+            if (s_preset != null) MoveSky();
         }
 
-        private static void MoveLights()
+        private static void MoveSky()
         {
-            double breath = PcTime.Seconds * WorldLight.PulseSpeed;
-            for (int i = 0; i < FocusCount; i++)
-            {
-                double turns = s_time / Cycle + i * 0.5, k = Math.Floor(turns);
-                float f = (float)(turns - k), t = f * (float)Cycle;
-                // Entra y sale con suavidad.
-                float power = Smooth(0f, 0.2f, f) * (1f - Smooth(0.8f, 1f, f));
-                // Recorrido: dos ondas por eje, de periodos que no encajan entre si, mas una deriva.
-                float wx = MathHelper.TwoPi / Pick(k, i, 1, 39f, 55f), wy = MathHelper.TwoPi / Pick(k, i, 2, 23f, 35f);
-                float px = Pick(k, i, 3, 0f, MathHelper.TwoPi), py = Pick(k, i, 4, 0f, MathHelper.TwoPi);
-                float x = Pick(k, i, 5, 290f, 510f) + Pick(k, i, 6, 140f, 200f) * ((float)Math.Sin(wx * t + px) + 0.35f * (float)Math.Sin(wx * 2.37f * t + py))
-                        + (f - 0.5f) * Pick(k, i, 7, -160f, 160f);
-                float y = Pick(k, i, 8, 175f, 265f) + Pick(k, i, 9, 60f, 95f) * ((float)Math.Sin(wy * t + py) + 0.35f * (float)Math.Sin(wy * 1.71f * t + px));
-                // Al acercarse a un borde frena sin llegar a salir: siempre hay luz dentro del mapa.
-                x = 400f + 340f * (float)Math.Tanh((x - 400f) / 340f);
-                y = 222f + 165f * (float)Math.Tanh((y - 222f) / 165f);
-                // Respiracion: como nubes finas que pasan por delante.
-                power *= 0.86f + 0.09f * (float)Math.Sin(breath * 0.53 + i * 2.1) + 0.05f * (float)Math.Sin(breath * 1.31 + i * 4.7);
-                float size = WorldLight.LightScale * (1f + 0.06f * (float)Math.Sin(breath * 0.37 + i * 1.3) + 0.03f * (float)Math.Sin(breath * 0.83 + i));
-
-                ref Focus l = ref s_focus[i];
-                l.Center = new Vector2(x, y);
-                l.Up = Vector2.Normalize(s_source - l.Center);
-                l.Side = new Vector2(l.Up.Y, -l.Up.X);
-                l.Length = PoolLength * size * (1f + 0.05f * (float)Math.Sin(breath * 0.29 + i * 3f));
-                l.Width = PoolWidth * size;
-                l.Power = power * (i == 0 ? 1f : 0.86f);
-            }
-            // Si se cruzan, la segunda cede: dos manchas juntas no se suman.
-            float near = 1f - Vector2.Distance(s_focus[0].Center, s_focus[1].Center) / (PoolLength * 1.7f * WorldLight.LightScale);
-            if (near > 0f) s_focus[1].Power *= 1f - 0.75f * Smooth(0f, 0.8f, near) * Math.Min(1f, s_focus[0].Power);
+            Vector2 w = s_preset.Wind;
+            s_main.Move(s_time * w.X, s_time * w.Y);
+            // La capa alta corre mas y algo cruzada: los claros cambian de forma en vez de solo desplazarse.
+            s_detail.Move(s_time * (w.X * 1.7 - w.Y * 0.6), s_time * (w.Y * 1.7 + w.X * 0.35));
+            // Deriva muy lenta de la luz del cielo.
+            float a = MathHelper.ToRadians(s_preset.ShadowAngle + 8f * (float)Math.Sin(s_time * 0.119) + 4f * (float)Math.Sin(s_time * 0.203 + 1.3));
+            s_shadowDir = new Vector2((float)Math.Cos(a), (float)Math.Sin(a));
         }
 
-        /// <summary>Donde las torres ya iluminan mucho, la mancha se modera: las dos luces juntas quemarian el suelo.</summary>
-        private static void YieldToTowers(float dt)
+        /// <summary>Direccion (unitaria) en la que caen las sombras de la luz del cielo.</summary>
+        internal static Vector2 SkyShadow => s_shadowDir;
+
+        /// <summary>Nube (0 = claro, 1 = cubierto) encima de un punto del tablero. O(1): lee la copia en memoria.</summary>
+        internal static float CloudAt(float x, float y)
         {
-            for (int i = 0; i < FocusCount; i++)
-            {
-                float busy = 0f;
-                foreach (PointLight2D t in DynamicLighting.Lights)
-                {
-                    if (t.Dynamic) continue;
-                    float d = Vector2.Distance(t.Position, s_focus[i].Center) / (PoolWidth * WorldLight.LightScale + t.Radius * 0.5f);
-                    if (d < 1f) busy += t.Intensity * (1f - d);
-                }
-                float target = 1f - MaxYield * Math.Min(1f, busy * 0.5f);
-                s_yield[i] += (target - s_yield[i]) * Math.Min(1f, dt * 1.5f);
-            }
+            if (!Active || s_mainMap == null) return 0.35f; // sin cielo dibujado, un valor medio igual en todo el mapa
+            float c = Sample(s_mainMap, s_main.Uv(x, y));
+            if (s_preset.Detail == SkyDetail.Clouds) c = 0.76f * c + 0.24f * Sample(s_detailMap, s_detail.Uv(x, y));
+            return c;
         }
 
-        /// <summary>Luz de la mancha (0..1) en un punto del suelo.</summary>
-        /// <param name="shown">Cuenta tambien lo que la mancha cede ante las luces de las torres (lo que se ve en el suelo).</param>
-        private static float PoolAt(Vector2 p, bool shown = false)
+        private static float Sample(float[] map, Vector2 uv)
         {
-            float sum = 0f;
-            for (int i = 0; i < FocusCount; i++)
-            {
-                ref Focus l = ref s_focus[i];
-                if (l.Power <= 0.01f) continue;
-                Vector2 v = p - l.Center;
-                float a = Vector2.Dot(v, l.Up) / l.Length, b = Vector2.Dot(v, l.Side) / l.Width, r = a * a + b * b;
-                if (r < 1f) sum += l.Power * (shown ? s_yield[i] : 1f) * Smooth(0f, 0.6f, 1f - (float)Math.Sqrt(r));
-            }
-            return Math.Min(1f, sum);
+            if (!(Math.Abs(uv.X) < 1e4f && Math.Abs(uv.Y) < 1e4f)) return 0f; // posicion no valida
+            float x = uv.X * MapSize - 0.5f, y = uv.Y * MapSize - 0.5f;
+            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
+            x -= ix; y -= iy;
+            const int m = MapSize - 1; // potencia de dos: la mascara hace que encaje por los bordes
+            float a = map[(iy & m) * MapSize + (ix & m)], b = map[(iy & m) * MapSize + (ix + 1 & m)];
+            float c = map[(iy + 1 & m) * MapSize + (ix & m)], d = map[(iy + 1 & m) * MapSize + (ix + 1 & m)];
+            return MathHelper.Lerp(MathHelper.Lerp(a, b, x), MathHelper.Lerp(c, d, x), y);
         }
 
-        // ------------------------------------------------------------------ sombras
-
-        /// <summary>Direccion (unitaria) desde un punto del suelo hacia el origen del haz de este mundo. Las sombras van al reves.</summary>
-        internal static Vector2 TowardsLight(Vector2 p) => s_preset == null ? new Vector2(-0.56f, 0.83f) : Vector2.Normalize(s_source - p);
-
-        /// <summary>Luz (0..1) de la mancha que se ve en el suelo. Sin lumbrera dibujada, un valor medio igual en todo el mapa.</summary>
-        internal static float ShadowPool(Vector2 p) => !Enabled || s_preset == null || !DynamicLighting.Enabled ? 0.6f : PoolAt(p, true);
-
-        /// <summary>Luz (0..1) en un punto del tablero: dentro de una mancha o de un haz.</summary>
-        internal static float LightAt(Vector2 p)
-        {
-            if (!Enabled || s_preset == null || !DynamicLighting.Enabled) return 0f;
-            float best = PoolAt(p);
-            for (int i = 0; i < FocusCount; i++)
-            {
-                ref Focus l = ref s_focus[i];
-                Vector2 v = p - l.Center;
-                float along = Vector2.Dot(v, l.Up);
-                if (along <= 0f || l.Power <= 0.01f) continue;
-                float x = Vector2.Dot(v, l.Side) / BeamHalfWidth(l, along);
-                if (x > -1f && x < 1f) best = Math.Max(best, l.Power * 0.8f * (1f - x * x));
-            }
-            return best;
-        }
-
-        /// <summary>Luz que anade la mancha a un sprite del tablero.</summary>
-        internal static Vector3 UnitLight(Vector2 pos) =>
-            !Enabled || s_preset == null ? Vector3.Zero : s_preset.LightColor * (PoolAt(pos) * s_preset.UnitLight * Strength);
+        /// <summary>Luz del cielo (0..1) que llega a un punto (motas y polvo del ambiente).</summary>
+        internal static float LightAt(Vector2 p) => Active ? 1f - CloudAt(p.X, p.Y) : 0f;
 
         // ------------------------------------------------------------------ texturas (se crean una vez)
 
-        private const int PoolSize = 128, BeamW = 64, BeamH = 128, CloudSize = 128;
-        /// <summary>Parte de la textura del haz (desde abajo) que se funde con la mancha.</summary>
-        private const float CapV = 0.3f;
-        private static Texture2D s_pool, s_beam, s_cloud;
+        private const int TexSize = 256, MapSize = 64;
+        private static Texture2D s_clouds, s_wisps, s_caustics;
+        private static float[] s_mainMap, s_detailMap;
 
         /// <summary>Crea las texturas (Game1.LoadContent). Si se pierde el contexto grafico se rehacen al dibujar.</summary>
         internal static void LoadContent(GraphicsDevice gd)
         {
-            if (s_pool != null && !s_pool.IsDisposed && s_beam != null && !s_beam.IsDisposed && s_cloud != null && !s_cloud.IsDisposed) return;
+            if (Alive(s_clouds) && Alive(s_wisps) && Alive(s_caustics)) return;
             ReleaseGpu();
+            var px = new Color[TexSize * TexSize];
+            var v = new float[TexSize * TexSize];
 
-            // Mancha: borde irregular y suave, con claros y sombras como entre hojas o nubes.
-            var px = new Color[PoolSize * PoolSize];
-            for (int y = 0; y < PoolSize; y++)
-                for (int x = 0; x < PoolSize; x++)
-                {
-                    float dx = (x + 0.5f) / PoolSize * 2f - 1f, dy = (y + 0.5f) / PoolSize * 2f - 1f;
-                    float r = (float)Math.Sqrt(dx * dx + dy * dy), a = (float)Math.Atan2(dy, dx);
-                    float edge = 0.86f + 0.06f * (float)Math.Sin(a * 3f + 0.7f) + 0.045f * (float)Math.Sin(a * 5f + 2.1f) + 0.03f * (float)Math.Sin(a * 8f + 4f);
-                    float v = Smooth(0f, 0.52f, 1f - r / edge);
-                    float dapple = Noise(x / 128f, y / 128f, 5, 11);
-                    v *= 1f - 0.34f * Smooth(0.35f, 0.75f, dapple) * (0.35f + 0.65f * r);
-                    px[y * PoolSize + x] = Gray(v);
-                }
-            s_pool = new Texture2D(gd, PoolSize, PoolSize, false, SurfaceFormat.Color);
-            s_pool.SetData(px);
-
-            // Haz: bordes muy difusos, vetas finas a lo largo y pie redondeado que cae en la mancha.
-            px = new Color[BeamW * BeamH];
-            for (int y = 0; y < BeamH; y++)
-                for (int x = 0; x < BeamW; x++)
-                {
-                    float u = (x + 0.5f) / BeamW * 2f - 1f, v = (y + 0.5f) / BeamH, foot = Math.Min(1f, v / CapV);
-                    float open = (float)Math.Sqrt(Math.Max(0.0001f, 1f - (1f - foot) * (1f - foot)));
-                    float e = u / open, k = Math.Max(0f, 1f - e * e);
-                    float rays = 0.74f + 0.16f * (float)Math.Sin(u * 9f + 0.6f) + 0.10f * (float)Math.Sin(u * 21f + 1.9f);
-                    px[y * BeamW + x] = Gray(k * k * Smooth(0f, 1f, foot) * rays);
-                }
-            s_beam = new Texture2D(gd, BeamW, BeamH, false, SurfaceFormat.Color);
-            s_beam.SetData(px);
-
-            // Nubes: ruido suave que encaja consigo mismo por los cuatro lados.
-            px = new Color[CloudSize * CloudSize];
-            for (int y = 0; y < CloudSize; y++)
-                for (int x = 0; x < CloudSize; x++)
-                {
-                    float u = x / (float)CloudSize, v = y / (float)CloudSize;
-                    float n = 0.62f * Noise(u, v, 3, 3) + 0.27f * Noise(u, v, 6, 17) + 0.11f * Noise(u, v, 12, 29);
-                    px[y * CloudSize + x] = Gray(0.12f + 0.88f * Smooth(0.36f, 0.68f, n));
-                }
-            s_cloud = new Texture2D(gd, CloudSize, CloudSize, false, SurfaceFormat.Color);
-            s_cloud.SetData(px);
+            FillClouds(v, 5, 11, 0.075f, 0.42f, 0.63f);
+            s_clouds = Upload(gd, v, px);
+            s_mainMap = Shrink(v);
+            FillClouds(v, 4, 47, 0.10f, 0.42f, 0.66f);
+            s_wisps = Upload(gd, v, px);
+            s_detailMap = Shrink(v);
+            FillCaustics(v);
+            s_caustics = Upload(gd, v, px);
         }
 
-        private static Color Gray(float v)
+        private static bool Alive(Texture2D t) => t != null && !t.IsDisposed;
+
+        /// <summary>Nubes: ruido de cinco octavas deformado por otro ruido (bordes deshilachados, nunca ovalos).</summary>
+        private static void FillClouds(float[] v, int cells, int seed, float warp, float from, float to)
         {
-            byte b = (byte)(MathHelper.Clamp(v, 0f, 1f) * 255f + 0.5f);
-            return new Color(b, b, b, b);
+            for (int y = 0; y < TexSize; y++)
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float u = x / (float)TexSize, w = y / (float)TexSize;
+                    float du = 0.65f * Noise(u, w, 4, seed + 1) + 0.35f * Noise(u, w, 9, seed + 2) - 0.5f;
+                    float dv = 0.65f * Noise(u, w, 4, seed + 3) + 0.35f * Noise(u, w, 9, seed + 4) - 0.5f;
+                    float a = u + du * warp * 2f, b = w + dv * warp * 2f;
+                    float n = 0.50f * Noise(a, b, cells, seed) + 0.26f * Noise(a, b, cells * 2, seed + 5) + 0.13f * Noise(a, b, cells * 4, seed + 6)
+                            + 0.07f * Noise(a, b, cells * 8, seed + 7) + 0.04f * Noise(a, b, cells * 16, seed + 8);
+                    v[y * TexSize + x] = Smooth(from, to, n);
+                }
+        }
+
+        /// <summary>Causticas: red de lineas de luz entre celdas de agua. 0 = linea brillante.</summary>
+        private static void FillCaustics(float[] v)
+        {
+            for (int y = 0; y < TexSize; y++)
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float u = x / (float)TexSize, w = y / (float)TexSize;
+                    float a = u + 0.05f * (Noise(u, w, 6, 71) - 0.5f), b = w + 0.05f * (Noise(u, w, 6, 73) - 0.5f);
+                    float r1 = 1f - Math.Abs(2f * Noise(a, b, 9, 79) - 1f), r2 = 1f - Math.Abs(2f * Noise(a, b, 13, 83) - 1f);
+                    float line = 0.7f * (float)Math.Pow(r1, 7.0) + 0.5f * (float)Math.Pow(r2, 8.0);
+                    v[y * TexSize + x] = 1f - MathHelper.Clamp(line, 0f, 1f);
+                }
+        }
+
+        /// <summary>RGB = claro (luz que pasa), alfa = nube (sombra).</summary>
+        private static Texture2D Upload(GraphicsDevice gd, float[] v, Color[] px)
+        {
+            for (int i = 0; i < v.Length; i++)
+            {
+                byte cloud = (byte)(MathHelper.Clamp(v[i], 0f, 1f) * 255f + 0.5f), clear = (byte)(255 - cloud);
+                px[i] = new Color(clear, clear, clear, cloud);
+            }
+            var t = new Texture2D(gd, TexSize, TexSize, false, SurfaceFormat.Color);
+            t.SetData(px);
+            return t;
+        }
+
+        /// <summary>Copia reducida de una capa para consultarla desde la CPU.</summary>
+        private static float[] Shrink(float[] v)
+        {
+            const int k = TexSize / MapSize;
+            var map = new float[MapSize * MapSize];
+            for (int y = 0; y < TexSize; y++)
+                for (int x = 0; x < TexSize; x++)
+                    map[y / k * MapSize + x / k] += v[y * TexSize + x] / (k * k);
+            return map;
+        }
+
+        private static float Hash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h = (h ^ (h >> 16)) * 2246822519u;
+                return ((h ^ (h >> 13)) & 0xFFFFFF) / 16777215f;
+            }
         }
 
         /// <summary>Ruido de valores suavizado con periodo entero: encaja por los bordes.</summary>
         private static float Noise(float u, float v, int cells, int seed)
         {
-            float x = u * cells, y = v * cells;
-            int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);
+            float x = (u - (float)Math.Floor(u)) * cells, y = (v - (float)Math.Floor(v)) * cells;
+            int x0 = (int)x, y0 = (int)y;
             float fx = Smooth(0f, 1f, x - x0), fy = Smooth(0f, 1f, y - y0);
-            float a = Hash(x0 % cells, y0 % cells, seed), b = Hash((x0 + 1) % cells, y0 % cells, seed);
-            float c = Hash(x0 % cells, (y0 + 1) % cells, seed), d = Hash((x0 + 1) % cells, (y0 + 1) % cells, seed);
-            return MathHelper.Lerp(MathHelper.Lerp(a, b, fx), MathHelper.Lerp(c, d, fx), fy);
+            x0 %= cells; y0 %= cells;
+            int x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+            return MathHelper.Lerp(MathHelper.Lerp(Hash(x0, y0, seed), Hash(x1, y0, seed), fx),
+                                   MathHelper.Lerp(Hash(x0, y1, seed), Hash(x1, y1, seed), fx), fy);
         }
 
         /// <summary>Suelta las texturas (fin del juego o contexto grafico perdido); se crean de nuevo si hace falta.</summary>
         internal static void ReleaseGpu()
         {
-            GpuResources.Drop(ref s_pool);
-            GpuResources.Drop(ref s_beam);
-            GpuResources.Drop(ref s_cloud);
+            GpuResources.Drop(ref s_clouds);
+            GpuResources.Drop(ref s_wisps);
+            GpuResources.Drop(ref s_caustics);
         }
 
         private static float Smooth(float a, float b, float x)
@@ -385,183 +341,105 @@ namespace DemonDefencePC
 
         // ------------------------------------------------------------------ dibujo
 
-        /// <summary>Pantalla: destino + color x (1 - destino). Aclara lo oscuro y nunca pasa de blanco.</summary>
-        private static readonly BlendState ScreenBlend = new BlendState
+        /// <summary>destino x (1 + color - alfa): aclara y oscurece en la misma pasada, siempre con el color de lo que hay debajo.</summary>
+        private static readonly BlendState SkyBlend = new BlendState
         {
-            ColorSourceBlend = Blend.InverseDestinationColor, ColorDestinationBlend = Blend.One,
+            ColorSourceBlend = Blend.DestinationColor, ColorDestinationBlend = Blend.InverseSourceAlpha,
             AlphaSourceBlend = Blend.Zero, AlphaDestinationBlend = Blend.One
         };
 
-        // Nubes, penumbra y vineta: una sola pasada sobre una rejilla. El borde exterior cubre el margen de la camara 2.5D.
+        // Rejilla sobre el tablero; el borde exterior cubre el margen de la camara 2.5D.
         private const int CellsX = 32, CellsY = 20;
         private const float X0 = -320f, X1 = 1120f, Y0 = -165f, Y1 = 645f;
         private const float QuadX0 = -800f, QuadX1 = 1600f, QuadY0 = -500f, QuadY1 = 1100f;
-        private const float CloudTile = 720f;
-        private static readonly VertexPositionColorTexture[] s_shade = new VertexPositionColorTexture[(CellsX + 1) * (CellsY + 1)];
-        private static readonly float[] s_fixedShade = new float[(CellsX + 1) * (CellsY + 1)];
-        private static readonly short[] s_shadeIdx = GridIndices(CellsX, CellsY, 1);
+        private static readonly VertexPositionColorTexture[] s_grid = new VertexPositionColorTexture[(CellsX + 1) * (CellsY + 1)];
+        /// <summary>Caida de luz fuera del tablero (0 en el centro).</summary>
+        private static readonly float[] s_edge = BuildGrid();
+        private static readonly short[] s_gridIdx = GridIndices();
 
-        private static readonly VertexPositionColorTexture[] s_poolVerts = new VertexPositionColorTexture[FocusCount * 4];
-        private static readonly short[] s_poolIdx = GridIndices(1, 1, FocusCount);
-
-        // Haz: 6 x 9 celdas por foco (es un trapecio: con dos triangulos la textura se torceria).
-        private const int BeamX = 6, BeamY = 9, BeamCapRows = 3;
-        private static readonly VertexPositionColorTexture[] s_beamVerts = new VertexPositionColorTexture[FocusCount * (BeamX + 1) * (BeamY + 1)];
-        private static readonly short[] s_beamIdx = GridIndices(BeamX, BeamY, FocusCount);
-
-        private static short[] GridIndices(int cx, int cy, int grids)
+        private static float[] BuildGrid()
         {
-            var idx = new short[cx * cy * 6 * grids];
-            int n = 0;
-            for (int g = 0; g < grids; g++)
-                for (int j = 0; j < cy; j++)
-                    for (int i = 0; i < cx; i++)
-                    {
-                        int a = g * (cx + 1) * (cy + 1) + j * (cx + 1) + i, b = a + cx + 1;
-                        idx[n++] = (short)a; idx[n++] = (short)(a + 1); idx[n++] = (short)b;
-                        idx[n++] = (short)(a + 1); idx[n++] = (short)(b + 1); idx[n++] = (short)b;
-                    }
-            return idx;
-        }
-
-        /// <summary>Parte fija de la sombra (penumbra de la esquina opuesta y vineta), una vez por mundo.</summary>
-        private static void BuildShade()
-        {
-            Vector2 center = new Vector2(400f, 240f), away = Vector2.Normalize(center - s_source);
+            var edge = new float[s_grid.Length];
             for (int j = 0; j <= CellsY; j++)
                 for (int i = 0; i <= CellsX; i++)
                 {
                     float x = i == 0 ? QuadX0 : i == CellsX ? QuadX1 : X0 + (X1 - X0) * (i - 1) / (CellsX - 2);
                     float y = j == 0 ? QuadY0 : j == CellsY ? QuadY1 : Y0 + (Y1 - Y0) * (j - 1) / (CellsY - 2);
                     int n = j * (CellsX + 1) + i;
-                    s_shade[n].Position = new Vector3(x, y, 0f);
+                    s_grid[n].Position = new Vector3(x, y, 0f);
                     float ex = Math.Abs(x - 400f) / 400f, ey = Math.Abs(y - 240f) / 240f;
-                    s_fixedShade[n] = s_preset.Penumbra * Smooth(-60f, 420f, Vector2.Dot(new Vector2(x, y) - center, away))
-                                    + s_preset.EdgeVignette * Smooth(0.8f, 1.35f, (float)Math.Sqrt(ex * ex + ey * ey));
+                    edge[n] = Smooth(0.95f, 1.6f, (float)Math.Sqrt(ex * ex + ey * ey));
                 }
+            return edge;
         }
 
-        private static void Draw(BasicEffect fx, GraphicsDevice gd, Texture2D tex, VertexPositionColorTexture[] v, short[] idx)
+        private static short[] GridIndices()
         {
+            var idx = new short[CellsX * CellsY * 6];
+            int n = 0;
+            for (int j = 0; j < CellsY; j++)
+                for (int i = 0; i < CellsX; i++)
+                {
+                    int a = j * (CellsX + 1) + i, b = a + CellsX + 1;
+                    idx[n++] = (short)a; idx[n++] = (short)(a + 1); idx[n++] = (short)b;
+                    idx[n++] = (short)(a + 1); idx[n++] = (short)(b + 1); idx[n++] = (short)b;
+                }
+            return idx;
+        }
+
+        /// <summary>Las dos capas de nubes sobre suelo y unidades (BattleCloudLayer, dentro de su DrawScope).</summary>
+        internal static void DrawClouds(BasicEffect fx, GraphicsDevice gd)
+        {
+            if (!Active) return;
+            LoadContent(gd);
+            gd.BlendState = SkyBlend;
+            gd.SamplerStates[0] = SamplerState.LinearWrap;
+            WorldAtmospherePreset p = s_preset;
+            DrawLayer(fx, gd, s_clouds, s_main, p.LightColor * p.Clear, p.Shade);
+            DrawLayer(fx, gd, p.Detail == SkyDetail.Caustics ? s_caustics : s_wisps, s_detail, p.DetailColor * p.DetailClear, p.DetailShade);
+            s_drawn = true;
+        }
+
+        private static void DrawLayer(BasicEffect fx, GraphicsDevice gd, Texture2D tex, in Layer layer, Vector3 clear, float shade)
+        {
+            clear *= WorldLight.ClearLight * Strength;
+            shade *= WorldLight.CloudOpacity * Strength;
+            for (int n = 0; n < s_grid.Length; n++)
+            {
+                ref VertexPositionColorTexture v = ref s_grid[n];
+                Vector3 q = v.Position;
+                float e = s_edge[n], light = 1f - 0.85f * e;
+                // Junto a una explosion la nube apenas se nota: alli manda la otra luz.
+                float s = (shade + 0.16f * e) * (1f - 0.7f * WorldShadows.LightNear(new Vector2(q.X, q.Y)));
+                v.Color = new Color(clear.X * light, clear.Y * light, clear.Z * light, Math.Min(0.7f, s));
+                v.TextureCoordinate = layer.Uv(q.X, q.Y);
+            }
             fx.Texture = tex;
             foreach (EffectPass pass in fx.CurrentTechnique.Passes)
             {
                 pass.Apply();
-                gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, v, 0, v.Length, idx, 0, idx.Length / 3);
+                gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, s_grid, 0, s_grid.Length, s_gridIdx, 0, s_gridIdx.Length / 3);
             }
-        }
-
-        private static Color Light(float k) => new Color(
-            Math.Min(1f, s_preset.LightColor.X * k), Math.Min(1f, s_preset.LightColor.Y * k), Math.Min(1f, s_preset.LightColor.Z * k), 1f);
-
-        /// <summary>Sombras de nubes y manchas de luz. Lo llama DynamicLighting.DrawGround dentro de su DrawScope.</summary>
-        internal static void DrawGround(BasicEffect fx, GraphicsDevice gd, BlendState modulateAdd)
-        {
-            if (!Enabled || s_preset == null) return;
-            LoadContent(gd);
-            Advance();
-            float strength = Strength;
-
-            // Las nubes van en sentido contrario a la luz principal, con un viento propio muy lento.
-            double wind = PcTime.Seconds * WorldLight.Speed;
-            float u0 = (float)((wind * 0.0085) % 1.0) + s_focus[0].Center.X * 0.00035f, v0 = (float)((wind * 0.0031) % 1.0) - s_focus[0].Center.Y * 0.00035f;
-            Vector3 shadeColor = s_preset.ShadeColor;
-            for (int n = 0; n < s_shade.Length; n++)
-            {
-                ref VertexPositionColorTexture v = ref s_shade[n];
-                float a = Math.Min(0.62f, WorldLight.CloudOpacity + s_fixedShade[n]) * strength * (1f - 0.9f * PoolAt(new Vector2(v.Position.X, v.Position.Y)));
-                v.Color = new Color(shadeColor.X * a, shadeColor.Y * a, shadeColor.Z * a, a);
-                v.TextureCoordinate = new Vector2(v.Position.X / CloudTile + u0, v.Position.Y / CloudTile + v0);
-            }
-            gd.BlendState = BlendState.AlphaBlend;
-            gd.SamplerStates[0] = SamplerState.LinearWrap;
-            Draw(fx, gd, s_cloud, s_shade, s_shadeIdx);
-            gd.SamplerStates[0] = SamplerState.LinearClamp;
-
-            float ground = WorldLight.GroundLightOpacity * s_preset.Ground * strength;
-            gd.BlendState = modulateAdd; // el suelo, iluminado: conserva su color y su dibujo
-            BuildPools(ground * 1.0f);
-            Draw(fx, gd, s_pool, s_poolVerts, s_poolIdx); // dos veces: (1 + luz)^2, el centro llega a triplicar el suelo en penumbra
-            Draw(fx, gd, s_pool, s_poolVerts, s_poolIdx);
-            gd.BlendState = ScreenBlend; // un velo de color, para que tambien se note donde el suelo es casi negro
-            BuildPools(ground * 0.30f);
-            Draw(fx, gd, s_pool, s_poolVerts, s_poolIdx);
-            s_drawn = true;
-        }
-
-        private static void BuildPools(float k)
-        {
-            for (int i = 0; i < FocusCount; i++)
-            {
-                ref Focus l = ref s_focus[i];
-                Color c = Light(l.Power * s_yield[i] * k);
-                Vector2 a = l.Up * l.Length, b = l.Side * l.Width;
-                float flip = i == 0 ? 0f : 1f; // la segunda usa la forma en espejo
-                SetVertex(ref s_poolVerts[i * 4], l.Center - b + a, c, flip, 0f);
-                SetVertex(ref s_poolVerts[i * 4 + 1], l.Center + b + a, c, 1f - flip, 0f);
-                SetVertex(ref s_poolVerts[i * 4 + 2], l.Center - b - a, c, flip, 1f);
-                SetVertex(ref s_poolVerts[i * 4 + 3], l.Center + b - a, c, 1f - flip, 1f);
-            }
-        }
-
-        private static void SetVertex(ref VertexPositionColorTexture v, Vector2 p, Color c, float tu, float tv)
-        {
-            v.Position = new Vector3(p, 0f);
-            v.Color = c;
-            v.TextureCoordinate = new Vector2(tu, tv);
-        }
-
-        /// <summary>El haz se estrecha hacia el cielo.</summary>
-        private static float BeamHalfWidth(in Focus l, float along) => l.Width * (0.92f - 0.42f * Math.Min(1f, Math.Max(0f, along) / 900f));
-
-        /// <summary>Haces: encima de torres y enemigos, debajo de particulas y HUD (BattleBeamLayer).</summary>
-        internal static void DrawBeams(BasicEffect fx, GraphicsDevice gd)
-        {
-            if (!Enabled || s_preset == null) return;
-            LoadContent(gd);
-            float opacity = WorldLight.BeamOpacity * s_preset.Beam * Strength;
-            double t = PcTime.Seconds * WorldLight.PulseSpeed;
-            int n = 0;
-            for (int i = 0; i < FocusCount; i++)
-            {
-                ref Focus l = ref s_focus[i];
-                float foot = -0.5f * l.Length, cap = 0.75f * l.Length;
-                float top = Math.Max(cap + 60f, (BeamTop - l.Center.Y) / Math.Max(0.3f, l.Up.Y));
-                for (int j = 0; j <= BeamY; j++)
-                {
-                    bool inCap = j <= BeamCapRows;
-                    float s = inCap ? j / (float)BeamCapRows : (j - BeamCapRows) / (float)(BeamY - BeamCapRows);
-                    float along = inCap ? MathHelper.Lerp(foot, cap, s) : MathHelper.Lerp(cap, top, s);
-                    float tv = inCap ? CapV * s : MathHelper.Lerp(CapV, 1f, s);
-                    float fade = inCap ? 1f : 1f - 0.45f * s, half = BeamHalfWidth(l, along);
-                    for (int c = 0; c <= BeamX; c++)
-                    {
-                        float x = c / (float)BeamX;
-                        // Cada veta late a su ritmo: el haz parece aire con polvo, no un cristal.
-                        float shimmer = 0.86f + 0.14f * (float)Math.Sin(t * (0.41 + 0.13 * c) + c * 2.3 + i * 1.7);
-                        SetVertex(ref s_beamVerts[n++], l.Center + l.Up * along + l.Side * ((x * 2f - 1f) * half), Light(opacity * l.Power * fade * shimmer), x, tv);
-                    }
-                }
-            }
-            gd.BlendState = ScreenBlend;
-            Draw(fx, gd, s_beam, s_beamVerts, s_beamIdx);
         }
 
         // ------------------------------------------------------------------ motas
 
         /// <summary>Motas que debe haber ahora, segun el mundo y el medidor de particulas.</summary>
-        internal static int TargetMotes => !Enabled || s_preset == null || !DynamicLighting.Enabled ? 0
+        internal static int TargetMotes => !Active ? 0
             : Math.Clamp((int)(Math.Min(s_preset.Motes, MaxMotes) * DisplayManager.Settings.ParticleScale * Strength), 0, MaxMotes);
 
-        /// <summary>Punto al azar dentro del foco mas encendido (haz o mancha) y velocidad en la direccion de la luz.</summary>
+        /// <summary>Punto al azar en un claro del mapa y velocidad en la direccion de la luz.</summary>
         internal static void PlaceMote(Random rng, out Vector2 pos, out Vector2 vel)
         {
-            float total = s_focus[0].Power + s_focus[1].Power;
-            ref Focus l = ref s_focus[rng.NextDouble() * total < s_focus[0].Power ? 0 : 1];
-            float along = ((float)rng.NextDouble() * 2.6f - 0.6f) * l.Length;
-            float across = ((float)rng.NextDouble() * 1.5f - 0.75f) * BeamHalfWidth(l, along);
-            pos = l.Center + l.Up * along + l.Side * across;
-            vel = l.Up * (-s_preset.MoteSpeed * (0.7f + 0.6f * (float)rng.NextDouble()));
+            pos = default;
+            float best = 2f;
+            for (int i = 0; i < 3; i++)
+            {
+                var p = new Vector2((float)rng.NextDouble() * 860f - 30f, (float)rng.NextDouble() * 500f - 10f);
+                float c = CloudAt(p.X, p.Y);
+                if (c < best) { best = c; pos = p; }
+            }
+            vel = s_shadowDir * (s_preset.MoteSpeed * (0.7f + 0.6f * (float)rng.NextDouble()));
         }
     }
 }

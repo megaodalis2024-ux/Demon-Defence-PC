@@ -5,8 +5,8 @@
 //     a mitad de la escena.
 //  2. Se suman con mezcla "pantalla" (s + d - s*d): muchas luces juntas se acercan a 1 sin pasarse, asi que una
 //     oleada llena de explosiones conserva el color en vez de quemarse en blanco.
-//  3. DrawGround: suelo x (1 + luz) + un poco de luz pura. DrawUnits: lo mismo, mas flojo, sobre torres y enemigos.
-//     Las dos pasadas van por debajo de las particulas, del selector de torres y del HUD.
+//  3. DrawGround: suelo x (1 + luz), debajo de las unidades. DrawUnits: lo mismo, mas flojo, sobre torres y enemigos, y
+//     luz pura por encima de la sombra de las nubes. Las dos van por debajo de las particulas, del selector de torres y del HUD.
 //
 // Al estar en coordenadas del tablero se inclina con la camara 2.5D. No usa shaders compilados (igual en PC y Android)
 // ni reserva memoria por frame. Es solo dibujo: no lee ni escribe nada de la logica del juego.
@@ -24,7 +24,9 @@ namespace DemonDefencePC
         /// <summary>Cuanto ilumina el mapa el suelo (1 = duplica el brillo donde la luz es maxima).</summary>
         public const float GroundStrength = 2.6f;
         /// <summary>Luz pura sobre el suelo: tine tambien las zonas casi negras.</summary>
-        public const float GroundGlow = 0.46f;
+        public const float GroundGlow = 0.20f;
+        /// <summary>Luz pura encima de las nubes, sobre suelo y unidades.</summary>
+        public const float SkyGlow = 0.26f;
         /// <summary>Cuanto ilumina el mapa a torres y enemigos.</summary>
         public const float UnitStrength = 0.65f;
 
@@ -152,7 +154,7 @@ namespace DemonDefencePC
         internal static void DrawGround(BasicEffect fx, GraphicsDevice gd, BlendState modulateAdd, BlendState add)
         {
             if (!Ready) return;
-            float s = DisplayManager.Settings.LightingScale;
+            float s = DisplayManager.Settings.LightingScale * DynamicLighting.GroundBalance;
             gd.BlendState = modulateAdd;
             Modulate(fx, gd, GroundStrength * s);
             gd.BlendState = add;
@@ -160,11 +162,14 @@ namespace DemonDefencePC
         }
 
         /// <summary>Ilumina torres y enemigos ya dibujados (y otro poco el suelo que tienen debajo).</summary>
-        internal static void DrawUnits(BasicEffect fx, GraphicsDevice gd, BlendState modulateAdd)
+        internal static void DrawUnits(BasicEffect fx, GraphicsDevice gd, BlendState modulateAdd, BlendState add)
         {
             if (!Ready) return;
             gd.BlendState = modulateAdd;
-            Modulate(fx, gd, UnitStrength * DisplayManager.Settings.LightingScale);
+            float s = DisplayManager.Settings.LightingScale;
+            Modulate(fx, gd, UnitStrength * s);
+            gd.BlendState = add;
+            Cover(fx, gd, SkyGlow * s * DynamicLighting.GroundBalance);
         }
 
         // La mezcla "destino + destino x luz" no pasa de x2 por pasada: con mas fuerza se reparte en varias.

@@ -508,6 +508,9 @@ public class CCSprite : CCNode, ICCTextureProtocol, ICCBlendProtocol, ICCRGBAPro
 	// PC: View con la que se dibujo el sprite el frame anterior (desenfoque de movimiento por objeto).
 	internal DemonDefencePC.MotionBlur.State pcBlur = new DemonDefencePC.MotionBlur.State { PrevFrame = int.MinValue };
 
+	// PC: sombra del sprite de un fotograma a otro (gira suavemente con las luces).
+	internal DemonDefencePC.ShadowState pcShadow;
+
 	/// <summary>PC: rectangulo que ocupa de verdad la imagen dentro del sprite (sin el margen transparente del atlas).</summary>
 	internal void pcVisibleRect(out float x0, out float y0, out float x1, out float y1)
 	{
