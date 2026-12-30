@@ -21,7 +21,7 @@ namespace DemonDefencePC
 #if PRUEBA_VERSION
         public const string CurrentVersion = "1.0.3"; // solo compilaciones de prueba del actualizador
 #else
-        public const string CurrentVersion = "1.0.4";
+        public const string CurrentVersion = "1.0.5";
 #endif
 
 #if PRUEBA_LOCAL
