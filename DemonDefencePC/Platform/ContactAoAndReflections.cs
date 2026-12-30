@@ -3,6 +3,7 @@
 //  1. AO de contacto + AO ambiental por nivel: cada uno de los 10 mundos tiene su propio tinte e intensidad
 //     de oclusion (azul noche en Cementerio, obsidiana calida en Lava, azul glacial en Hielo, ocre en Desierto...)
 //     aplicada en la base de torres, sprinters y rocas/objetos del mapa para dar peso real sobre el suelo 2.5D.
+//     Con la opcion "Sombras" se anade aqui la parte difusa de las sombras proyectadas (WorldShadows): todo en una draw call.
 //  2. Reflejos aproximados tipo path tracing en el suelo 2.5D:
 //     - Nucleo especular directo bajo cada emisor luminoso (torres, proyectiles, diamantes, impactos).
 //     - Lobe Fresnel multi-rebote alargado hacia la camara 2.5D (simulando reflexion rasante GGX en piedra
@@ -24,6 +25,8 @@ namespace DemonDefencePC
         private static readonly short[] s_indices = BuildIndices();
         private static Texture2D s_aoTex;
         private static Texture2D s_reflTex;
+        /// <summary>Contacto (mitad izquierda) y sombra tendida (mitad derecha) comparten textura: una sola draw call.</summary>
+        private const float HalfU = 0.5f, UvInset = 0.004f;
 
         /// <summary>Contexto grafico perdido (Android): suelta los recursos; se crean de nuevo al usarlos.</summary>
         internal static void ReleaseGpu()
@@ -99,6 +102,7 @@ namespace DemonDefencePC
             s_themeId = Math.Clamp(themeId, 0, ThemeProfiles.Length - 1);
         }
 
+        /// <summary>Sombras de contacto y parte difusa de las proyectadas: torres, enemigos y objetos rompibles.</summary>
         internal static void Draw(CCNode board)
         {
             if (board?.children == null) return;
@@ -107,34 +111,15 @@ namespace DemonDefencePC
 
             CCApplication app = CCApplication.sharedApplication();
             GraphicsDevice gd = app.GraphicsDevice;
-            EnsureTextures(gd);
+            LoadContent(gd);
 
             ThemeVisualProfile tp = ThemeProfiles[s_themeId];
-
             BasicEffect fx = app.basicEffect;
-            Matrix savedWorld = fx.World;
-            Texture2D savedTex = fx.Texture;
-            bool savedTexOn = fx.TextureEnabled, savedVcOn = fx.VertexColorEnabled;
-            float savedAlpha = fx.Alpha;
-            Vector3 savedDiffuse = fx.DiffuseColor;
-            BlendState savedBlend = gd.BlendState;
-            SamplerState savedSampler = gd.SamplerStates[0];
-            RasterizerState savedRaster = gd.RasterizerState;
-
-            fx.World = Matrix.Identity;
-            fx.TextureEnabled = true;
-            fx.VertexColorEnabled = true;
-            fx.Alpha = 1f;
-            fx.DiffuseColor = Vector3.One;
-            gd.SamplerStates[0] = SamplerState.LinearClamp;
-            gd.RasterizerState = RasterizerState.CullNone;
-
-            // ---- Pase 1: AO de contacto cinematografico calibrado por nivel ----
+            bool cast = BattleShadowLayer.Enabled;
             int quads = 0;
             bool multiRing = profile != RenderQualityProfile.Clean60;
             float aoStrength = profile == RenderQualityProfile.Clean60 ? tp.AoStrength * 0.65f : tp.AoStrength;
-            Color aoOuter = Premul(tp.AoTint, aoStrength * 0.72f);
-            Color aoCore = Premul(tp.AoTint, Math.Min(0.88f, aoStrength * 1.15f));
+            float aoOuter = aoStrength * 0.72f, aoCore = Math.Min(0.88f, aoStrength * 1.15f);
 
             foreach (CCNode node in board.children)
             {
@@ -143,54 +128,55 @@ namespace DemonDefencePC
                 {
                     case Tower t when t.towerBase != null || t.sprite != null:
                     {
-                        CCSprite refSprite = t.towerBase ?? t.sprite;
-                        Vector2 foot = FootOf(refSprite, 0.14f, out float w, out _);
-                        float rx = Math.Max(22f, w * 0.68f);
-                        float ry = rx * 0.48f;
-                        PushQuad(ref quads, foot.X, foot.Y, rx, ry, aoOuter);
-                        if (multiRing)
-                            PushQuad(ref quads, foot.X, foot.Y - 1f, rx * 0.58f, ry * 0.56f, aoCore);
+                        Vector2 foot = WorldShadows.VisibleFoot(t.towerBase ?? t.sprite, WorldShadows.TowerFoot, out float w, out float h);
+                        ShadowSample shadow = WorldShadows.At(foot);
+                        if (t.towerBase != null && t.sprite != null) h = Math.Max(h, t.sprite.contentSize.height * 0.8f);
+                        if (cast) PushSoft(ref quads, foot, w, h, shadow, tp.AoTint);
+                        PushContact(ref quads, foot, w * 0.68f, 0.44f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
                         break;
                     }
                     case Enemy e when e.sprite != null && e.sprite.visible:
                     {
                         Vector2 foot = FootOf(e.sprite, Math.Min(0.22f, e.sprite.anchorPoint.y), out float w, out _);
-                        float rx = Math.Max(15f, w * 0.52f);
-                        float ry = rx * 0.44f;
-                        PushQuad(ref quads, foot.X, foot.Y, rx, ry, Premul(tp.AoTint, aoStrength * 0.92f));
+                        PushContact(ref quads, foot, Math.Max(15f, w * 0.52f), 0.44f, WorldShadows.KeepAt(foot), tp.AoTint, aoStrength * 0.92f, 0f);
                         break;
                     }
-                    case GameMapObject obj when obj.visible:
+                    case CCSprite s when s.tag == BattleScene.fishTag: // el personaje que se defiende
                     {
-                        CCSprite s = obj.sprite;
-                        if (s != null && s.visible)
-                        {
-                            Vector2 foot = FootOf(s, 0.14f, out float w, out _);
-                            float rx = Math.Max(20f, w * 0.64f);
-                            float ry = rx * 0.46f;
-                            PushQuad(ref quads, foot.X, foot.Y, rx, ry, aoOuter);
-                            if (multiRing)
-                                PushQuad(ref quads, foot.X, foot.Y - 1f, rx * 0.56f, ry * 0.54f, aoCore);
-                        }
+                        Vector2 foot = FootOf(s, WorldShadows.ObjectFoot, out float w, out _);
+                        PushContact(ref quads, foot, w * 0.52f, 0.42f, WorldShadows.KeepAt(foot), tp.AoTint, aoOuter, 0f);
+                        break;
+                    }
+                    case GameMapObject obj when obj.sprite != null && obj.sprite.visible && obj.currentHealth > 0f:
+                    {
+                        // Proporcional a lo que se ve del objeto, no a su casilla: una calabaza no lleva la mancha de un ataud.
+                        Vector2 foot = WorldShadows.VisibleFoot(obj.sprite, WorldShadows.ObjectFoot, out float w, out float h);
+                        ShadowSample shadow = WorldShadows.At(foot);
+                        if (cast) PushSoft(ref quads, foot, w, h, shadow, tp.AoTint);
+                        PushContact(ref quads, foot, w * 0.62f, 0.42f, shadow.Keep, tp.AoTint, aoOuter, multiRing ? aoCore : 0f);
                         break;
                     }
                 }
                 if (quads >= MaxQuads - 4) break;
             }
 
-            if (quads > 0)
+            if (quads == 0) return;
+            using (new DynamicLighting.DrawScope(fx, gd))
             {
                 gd.BlendState = BlendState.AlphaBlend;
-                fx.Texture = s_aoTex;
-                foreach (EffectPass pass in fx.CurrentTechnique.Passes)
-                {
-                    pass.Apply();
-                    gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, s_verts, 0, quads * 4, s_indices, 0, quads * 2);
-                }
+                Submit(fx, gd, s_aoTex, quads);
             }
+        }
 
-            // ---- Pase 2: Reflejos en el suelo tipo Path Tracing (nucleo especular + rebotes Fresnel 2.5D) ----
-            if (DynamicLighting.Enabled && profile != RenderQualityProfile.Clean60 && DynamicLighting.Lights.Count > 0)
+        /// <summary>Reflejos en el suelo tipo Path Tracing (nucleo especular + rebotes Fresnel 2.5D). Son luz: van despues de las
+        /// sombras. Lo llama DynamicLighting.DrawDynamicGround dentro de su DrawScope.</summary>
+        internal static void DrawReflections(BasicEffect fx, GraphicsDevice gd)
+        {
+            RenderQualityProfile profile = DisplayManager.Settings.RenderProfile;
+            LoadContent(gd);
+            ThemeVisualProfile tp = ThemeProfiles[s_themeId];
+            int quads;
+            if (profile != RenderQualityProfile.Clean60 && DynamicLighting.Lights.Count > 0)
             {
                 int bounceSamples = profile == RenderQualityProfile.Ultra ? 4 : 3;
                 float reflBase = tp.Reflectivity * (Camera25D.TiltedThisFrame ? 1.0f : 0.72f) * DisplayManager.Settings.LightingScale;
@@ -244,18 +230,46 @@ namespace DemonDefencePC
                 if (quads > 0)
                 {
                     gd.BlendState = AddBlend;
-                    fx.Texture = s_reflTex;
-                    foreach (EffectPass pass in fx.CurrentTechnique.Passes)
-                    {
-                        pass.Apply();
-                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, s_verts, 0, quads * 4, s_indices, 0, quads * 2);
-                    }
+                    Submit(fx, gd, s_reflTex, quads);
                 }
             }
+        }
 
-            fx.World = savedWorld; fx.Texture = savedTex; fx.TextureEnabled = savedTexOn; fx.VertexColorEnabled = savedVcOn;
-            fx.Alpha = savedAlpha; fx.DiffuseColor = savedDiffuse;
-            gd.BlendState = savedBlend; gd.SamplerStates[0] = savedSampler; gd.RasterizerState = savedRaster;
+        private static void Submit(BasicEffect fx, GraphicsDevice gd, Texture2D tex, int quads)
+        {
+            fx.Texture = tex;
+            foreach (EffectPass pass in fx.CurrentTechnique.Passes)
+            {
+                pass.Apply();
+                gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, s_verts, 0, quads * 4, s_indices, 0, quads * 2);
+            }
+        }
+
+        /// <summary>Sombra de contacto: mancha pegada al pie y, si core > 0, un nucleo mas oscuro justo debajo.</summary>
+        private static void PushContact(ref int quads, Vector2 foot, float rx, float flat, float keep, Color tint, float outer, float core)
+        {
+            // Junto a una explosion se aclara, pero menos que la proyectada: bajo el objeto casi no entra luz.
+            float k = 0.45f + 0.55f * keep;
+            PushQuad(ref quads, foot.X, foot.Y, rx, rx * flat, Premul(tint, outer * k), HalfU - UvInset);
+            if (core > 0f) PushQuad(ref quads, foot.X, foot.Y - 1f, rx * 0.57f, rx * flat * 0.55f, Premul(tint, core * k), HalfU - UvInset);
+        }
+
+        /// <summary>Parte difusa de la sombra proyectada: nace oscura en el pie y se pierde en la direccion de la sombra. Domina
+        /// en penumbra; dentro de la mancha de luz manda la silueta nitida de BattleShadowLayer.</summary>
+        private static void PushSoft(ref int quads, Vector2 foot, float width, float height, in ShadowSample shadow, Color tint)
+        {
+            float slope = shadow.Vector.Length();
+            if (slope < 1e-3f || shadow.SoftOpacity <= 0.01f) return;
+            Vector2 dir = shadow.Vector / slope, side = new Vector2(-dir.Y, dir.X);
+            float reach = slope * height;
+            // Desde un poco detras del pie (tapado por el propio objeto) hasta algo mas alla de la punta de la silueta.
+            Vector2 a = foot - dir * (width * 0.16f), v = dir * (reach * 1.25f + width * 0.34f), u = side * (width * 0.62f);
+            Color col = Premul(tint, shadow.SoftOpacity);
+            int n = quads++ * 4;
+            s_verts[n] = new VertexPositionColorTexture(new Vector3(a - u, 0f), col, new Vector2(HalfU + UvInset, 0f));
+            s_verts[n + 1] = new VertexPositionColorTexture(new Vector3(a + u, 0f), col, new Vector2(1f, 0f));
+            s_verts[n + 2] = new VertexPositionColorTexture(new Vector3(a - u + v, 0f), col, new Vector2(HalfU + UvInset, 1f));
+            s_verts[n + 3] = new VertexPositionColorTexture(new Vector3(a + u + v, 0f), col, new Vector2(1f, 1f));
         }
 
         private static Color Premul(Color tint, float alpha)
@@ -277,22 +291,23 @@ namespace DemonDefencePC
             return new Vector2(center.X, center.Y - (0.5f - footFrac) * height);
         }
 
-        private static void PushQuad(ref int quads, float cx, float cy, float rx, float ry, Color col)
+        private static void PushQuad(ref int quads, float cx, float cy, float rx, float ry, Color col, float maxU = 1f)
         {
             int v = quads * 4;
             s_verts[v + 0] = new VertexPositionColorTexture(new Vector3(cx - rx, cy - ry, 0f), col, new Vector2(0f, 1f));
-            s_verts[v + 1] = new VertexPositionColorTexture(new Vector3(cx + rx, cy - ry, 0f), col, new Vector2(1f, 1f));
+            s_verts[v + 1] = new VertexPositionColorTexture(new Vector3(cx + rx, cy - ry, 0f), col, new Vector2(maxU, 1f));
             s_verts[v + 2] = new VertexPositionColorTexture(new Vector3(cx - rx, cy + ry, 0f), col, new Vector2(0f, 0f));
-            s_verts[v + 3] = new VertexPositionColorTexture(new Vector3(cx + rx, cy + ry, 0f), col, new Vector2(1f, 0f));
+            s_verts[v + 3] = new VertexPositionColorTexture(new Vector3(cx + rx, cy + ry, 0f), col, new Vector2(maxU, 0f));
             quads++;
         }
 
-        private static void EnsureTextures(GraphicsDevice gd)
+        /// <summary>Crea las texturas (Game1.LoadContent). Si se pierde el contexto grafico se rehacen al dibujar.</summary>
+        internal static void LoadContent(GraphicsDevice gd)
         {
             if (s_aoTex != null && !s_aoTex.IsDisposed) return;
 
             const int size = 64;
-            var aoData = new Color[size * size];
+            var aoData = new Color[size * 2 * size];
             var reflData = new Color[size * size];
             float half = size * 0.5f;
 
@@ -308,7 +323,14 @@ namespace DemonDefencePC
                     float ao = MathHelper.Clamp(1f - r, 0f, 1f);
                     ao = ao * ao * (3f - 2f * ao);
                     byte ab = (byte)(ao * 255f);
-                    aoData[y * size + x] = new Color(ab, ab, ab, ab);
+                    aoData[y * size * 2 + x] = new Color(ab, ab, ab, ab);
+
+                    // Sombra tendida: maxima junto al pie, se estrecha un poco y se apaga hacia la punta.
+                    float along = (y + 0.5f) / size, across = Math.Abs(dx) / (1f - 0.25f * along);
+                    float cast = Math.Max(0f, 1f - across * across);
+                    cast *= cast * MathHelper.Clamp(along / 0.14f, 0f, 1f) * (float)Math.Pow(1f - along, 1.35);
+                    byte cb = (byte)(MathHelper.Clamp(cast, 0f, 1f) * 255f);
+                    aoData[y * size * 2 + size + x] = new Color(cb, cb, cb, cb);
 
                     // Lobe especular tipo GGX (nucleo brillante + halo reflejado suave).
                     float lobe = (float)Math.Exp(-r * r * 3.2f) * MathHelper.Clamp(1f - r * 0.90f, 0f, 1f);
@@ -317,7 +339,7 @@ namespace DemonDefencePC
                 }
             }
 
-            s_aoTex = new Texture2D(gd, size, size, false, SurfaceFormat.Color);
+            s_aoTex = new Texture2D(gd, size * 2, size, false, SurfaceFormat.Color);
             s_aoTex.SetData(aoData);
             s_reflTex = new Texture2D(gd, size, size, false, SurfaceFormat.Color);
             s_reflTex.SetData(reflData);

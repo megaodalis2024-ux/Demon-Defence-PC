@@ -148,7 +148,7 @@ namespace DemonDefencePC
             Ready = true;
         }
 
-        /// <summary>Combina el mapa con el suelo (lo llama DynamicLighting.DrawGround, dentro de su DrawScope).</summary>
+        /// <summary>Combina el mapa con el suelo (lo llama DynamicLighting.DrawDynamicGround, dentro de su DrawScope).</summary>
         internal static void DrawGround(BasicEffect fx, GraphicsDevice gd, BlendState modulateAdd, BlendState add)
         {
             if (!Ready) return;

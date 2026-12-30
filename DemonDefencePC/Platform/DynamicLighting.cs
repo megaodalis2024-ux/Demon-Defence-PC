@@ -4,7 +4,9 @@
 //        |
 //   [ BattleLightLayer ]  el suelo se multiplica por un tono ambiente crepuscular y cada luz
 //        |                (torres, proyectiles, diamantes) le devuelve su color: suelo x (ambiente + luz)
-//   [ Sombras 2.5D ]      las sombras inclinadas caen sobre el suelo ya iluminado
+//   [ Sombras 2.5D ]      las sombras caen sobre el suelo ya iluminado, en contra del haz de luna o sol
+//        |                (torres, enemigos, objetos rompibles y escombros; ver BattleShadows.cs)
+//   [ BattleDynamicLightLayer ]  luz de proyectiles y explosiones y reflejos: por encima de las sombras, las lava
 //        |
 //   [ Torres, enemigos ]  cada sprite recibe un tinte de "rebote": ambiente + color de las luces cercanas
 //        |                (via BasicEffect.DiffuseColor, que puede pasar de 1 y aclarar hacia el color)
@@ -13,7 +15,7 @@
 //   [ Selector de torres y HUD ]  sin tocar
 //
 // Las luces que se mueven (proyectiles, explosiones, particulas) se acumulan aparte en el mapa de luz de
-// ParticleLighting.cs y se combinan aqui con el suelo y con las unidades.
+// ParticleLighting.cs y se combinan aqui con el suelo (despues de las sombras) y con las unidades.
 //
 // No usa shaders compilados: todo se dibuja en coordenadas del tablero con el mismo
 // BasicEffect de cocos2d, asi que en modo 2.5D la luz se inclina junto con el suelo.
@@ -33,9 +35,8 @@ namespace DemonDefencePC
         public float Radius;
         public float Intensity;   // 0 .. 1,5
         public bool Pulsates;
-        /// <summary>Si orienta las sombras de lo que tiene cerca (torres y diamantes; los proyectiles no,
-        /// para que las sombras no tiemblen con cada disparo).</summary>
-        public bool CastsShadows;
+        /// <summary>Luz fija de una torre o de un diamante.</summary>
+        public bool Steady;
         /// <summary>Proyectiles, disparos y explosiones: su luz sobre el suelo va en el mapa de ParticleLighting.</summary>
         public bool Dynamic;
         private float m_phase;
@@ -49,7 +50,7 @@ namespace DemonDefencePC
         public void Set(Vector2 pos, Color col, float radius, float intensity, bool pulsates, float phase)
         {
             Position = pos; LightColor = col; Radius = radius; Intensity = intensity; Pulsates = pulsates; m_phase = phase;
-            CastsShadows = false;
+            Steady = false;
             Dynamic = false;
         }
 
@@ -197,7 +198,7 @@ namespace DemonDefencePC
                         bool pulse = t.towerID == 17 || t.towerID == 13 || t.towerID == 5;
                         float level = 1f + 0.14f * Math.Max(0, t.towerLevel);
                         PointLight2D tl = RentLight(c, ColorForTower(t.towerID), 88f * level, 1.05f, pulse, t.towerID);
-                        tl.CastsShadows = true;
+                        tl.Steady = true;
                         Lights.Add(tl);
                         break;
                     }
@@ -215,7 +216,7 @@ namespace DemonDefencePC
             {
                 if (!s_diamonds[i].TryGetTarget(out CCSprite d) || d.parent == null) { s_diamonds.RemoveAt(i); continue; }
                 PointLight2D dl = RentLight(Center(d), new Color(255, 80, 230), 60f, 1.2f, true, i);
-                dl.CastsShadows = true;
+                dl.Steady = true;
                 Lights.Add(dl);
             }
             // Guarda la intensidad del fotograma (las luces pulsantes oscilan con el tiempo).
@@ -269,8 +270,8 @@ namespace DemonDefencePC
         /// <summary>Factor para la luz de una torre con 2 o mas torres vecinas (-11 %).</summary>
         public const float StackedTowerDim = 0.89f;
 
-        // Las torres son las unicas luces que orientan sombras con radio >= 70 (los diamantes usan 60).
-        private static bool IsTowerLight(PointLight2D l) => l.CastsShadows && l.Radius >= 69f;
+        // Las torres son las unicas luces fijas con radio >= 70 (los diamantes usan 60).
+        private static bool IsTowerLight(PointLight2D l) => l.Steady && l.Radius >= 69f;
 
         /// <summary>Compresion por luces solapadas: luz / (1 + luzVecina x 0,15). Con 0,45 cuatro torres juntas
         /// perdian mas de la mitad de su luz (y los proyectiles en vuelo restaban aun mas): eso la "apagaba".</summary>
@@ -324,38 +325,6 @@ namespace DemonDefencePC
             return 1f + 0.7f * e / (0.7f + e); // rodilla mas alta: color saturado sin quemar a blanco
         }
 
-        /// <summary>
-        /// Sombras dinamicas: vector en el suelo hacia el que se proyecta la sombra de algo apoyado en foot.
-        /// Parte de la luz general (sun) y se suman las luces cercanas, cada una empujando la sombra en
-        /// direccion contraria a ella. Cerca de una luz la sombra se alarga y se oscurece un poco.
-        /// </summary>
-        public static Vector2 ShadowVector(Vector2 foot, Vector2 sun, out float opacityScale)
-        {
-            opacityScale = 1f;
-            if (!Enabled || Lights.Count == 0) return sun;
-            Vector2 dir = sun;
-            float sunLen = sun.Length();
-            float strongest = 0f;
-            foreach (PointLight2D l in Lights)
-            {
-                if (!l.CastsShadows) continue;
-                Vector2 away = foot - l.Position;
-                float dist = away.Length();
-                float reach = l.Radius * 1.6f;
-                if (dist < 8f || dist >= reach) continue; // la propia torre (o algo encima) no se proyecta
-                float w = (1f - dist / reach);
-                w = w * w * l.Intensity * 3f;
-                // En el suelo 2.5D la profundidad (eje Y) se ve aplastada: la sombra tambien.
-                Vector2 v = away / dist;
-                dir += new Vector2(v.X, v.Y * 0.6f) * sunLen * w;
-                strongest = Math.Max(strongest, w);
-            }
-            if (strongest <= 0f) return sun;
-            float len = sunLen * (1f + Math.Min(strongest, 1f) * 0.55f);
-            opacityScale = 1f + Math.Min(strongest, 1f) * 0.25f;
-            return dir.LengthSquared() < 1e-4f ? sun : Vector2.Normalize(dir) * len;
-        }
-
         /// <summary>Lo llama CCSprite.draw: aplica el tinte si toca. Devuelve true si lo aplico.</summary>
         public static bool ApplySpriteTint(CCSprite s, BasicEffect fx)
         {
@@ -395,7 +364,7 @@ namespace DemonDefencePC
         }
 
         /// <summary>Estado del BasicEffect y del dispositivo para dibujar quads propios, restaurado al final.</summary>
-        private readonly struct DrawScope : IDisposable
+        internal readonly struct DrawScope : IDisposable
         {
             private readonly BasicEffect m_fx;
             private readonly GraphicsDevice m_gd;
@@ -518,14 +487,24 @@ namespace DemonDefencePC
                 }
                 FlushDiscs(fx, gd, s_radial);
 
-                // Sombras de nubes y mancha de luna o sol. Despues de las luces de las torres y antes del mapa de
-                // proyectiles y explosiones, que lucen encima sin atenuarse.
+                // Sombras de nubes y mancha de luna o sol, despues de las luces de las torres.
                 WorldAtmosphere.DrawGround(fx, gd, ModulateAddBlend);
-
-                // 5) Mapa de luz de proyectiles, explosiones y particulas.
-                ParticleLighting.DrawGround(fx, gd, ModulateAddBlend, AddBlend);
             }
+            WorldShadows.Advance(); // con la luz del mundo y las luces del fotograma ya en su sitio
             TintActive = true;
+        }
+
+        /// <summary>5) Mapa de luz de proyectiles, explosiones y particulas, y reflejos del suelo. Va despues de las sombras:
+        /// una explosion las aclara en vez de quedar tapada por ellas (BattleDynamicLightLayer).</summary>
+        internal static void DrawDynamicGround()
+        {
+            if (!Enabled) return;
+            CCApplication app = CCApplication.sharedApplication();
+            using (new DrawScope(app.basicEffect, app.GraphicsDevice))
+            {
+                ParticleLighting.DrawGround(app.basicEffect, app.GraphicsDevice, ModulateAddBlend, AddBlend);
+                ContactAoAndReflections.DrawReflections(app.basicEffect, app.GraphicsDevice);
+            }
         }
 
         /// <summary>Solo el paso 1 de DrawGround (suelo x ambiente), para hornearlo con el escenario estatico.</summary>
@@ -683,6 +662,12 @@ namespace DemonDefence
             if (!DemonDefencePC.DynamicLighting.Enabled || parent == null) return;
             DemonDefencePC.DynamicLighting.DrawGround(parent);
         }
+    }
+
+    /// <summary>Luz de proyectiles y explosiones sobre el suelo: encima de las sombras, debajo de torres y enemigos.</summary>
+    internal class BattleDynamicLightLayer : CCNode
+    {
+        public override void draw() => DemonDefencePC.DynamicLighting.DrawDynamicGround();
     }
 
     /// <summary>Haz de luz del mundo: encima de torres y enemigos, debajo de las particulas y del HUD.</summary>

@@ -274,10 +274,13 @@ internal class BattleScene : CCLayer
 		DemonDefencePC.ContactAoAndReflections.ConfigureTheme(currentThemeID);
 		loadMapData();
 		loadEnemyData();
-		addChild(new BattleLightLayer(), zOrderPath + 1);
-		addChild(new BattleShadowLayer(), zOrderPath + 1);
-		addChild(new BattleContactAoLayer(), zOrderPath + 1);
-		addChild(new VfxShadowLayer(), zOrderPath + 1);
+		// PC: orden del suelo (mismo zOrder: se dibujan en el orden en que se anaden).
+		DemonDefencePC.WorldShadows.Reset();
+		addChild(new BattleLightLayer(), zOrderPath + 1);        // ambiente, luz de torres, nubes y mancha de luna o sol
+		addChild(new BattleShadowLayer(), zOrderPath + 1);       // sombras de torres, enemigos y rompibles
+		addChild(new BattleContactAoLayer(), zOrderPath + 1);    // sombra difusa y de contacto
+		addChild(new VfxShadowLayer(), zOrderPath + 1);          // sombras de escombros y chispas
+		addChild(new BattleDynamicLightLayer(), zOrderPath + 1); // proyectiles y explosiones: su luz lava las sombras
 		addChild(new BattleUnitLightLayer(), zorderTowerSelecter - 3);
 		addChild(new BattleBeamLayer(), zorderTowerSelecter - 3);
 		addChild(new VfxLayer(), zorderTowerSelecter - 2);

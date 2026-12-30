@@ -508,6 +508,15 @@ public class CCSprite : CCNode, ICCTextureProtocol, ICCBlendProtocol, ICCRGBAPro
 	// PC: View con la que se dibujo el sprite el frame anterior (desenfoque de movimiento por objeto).
 	internal DemonDefencePC.MotionBlur.State pcBlur = new DemonDefencePC.MotionBlur.State { PrevFrame = int.MinValue };
 
+	/// <summary>PC: rectangulo que ocupa de verdad la imagen dentro del sprite (sin el margen transparente del atlas).</summary>
+	internal void pcVisibleRect(out float x0, out float y0, out float x1, out float y1)
+	{
+		x0 = m_obOffsetPositionInPixels.x;
+		y0 = m_obOffsetPositionInPixels.y;
+		x1 = x0 + m_obRectInPixels.size.width;
+		y1 = y0 + m_obRectInPixels.size.height;
+	}
+
 	public override void draw()
 	{
 		//IL_0051: Unknown result type (might be due to invalid IL or missing references)

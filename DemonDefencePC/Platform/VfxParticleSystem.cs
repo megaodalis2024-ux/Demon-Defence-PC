@@ -3,7 +3,8 @@
 //  - Pool preasignado de 4000 structs, vertices e indices tambien preasignados: cero asignaciones por frame.
 //    El tope real de particulas vivas (MaxActive) depende de la calidad; ver VfxElementEffects.cs.
 //  - Cada particula vive en (X, Y, Z): X/Y sobre el tablero, Z = altura sobre el suelo. Se dibuja elevada en
-//    (X, Y + Z) (en coordenadas GL del tablero, Y hacia arriba) y, en Ultra, proyecta una sombra suave en (X, Y).
+//    (X, Y + Z) (en coordenadas GL del tablero, Y hacia arriba) y su sombra cae en el suelo segun la luz del mundo:
+//    los escombros siempre; chispas, brasas y gotas solo en Ultra.
 //  - Gravedad en Z, arrastre del aire, rotacion, tamano/opacidad por curva de vida y rebote al tocar el suelo
 //    (VZ = -VZ * restitucion, friccion horizontal).
 //  - Texturas procedurales generadas al arrancar en un atlas 512x512 con mipmaps: humo FBM, chispa alargada,
@@ -526,7 +527,7 @@ namespace DemonDefencePC
                 p.Rot = R(0f, MathHelper.TwoPi); p.RotVel = R(-12f, 12f);
                 p.Life = life * R(0.75f, 1.25f); p.Size0 = size * R(0.7f, 1.3f); p.Size1 = p.Size0 * 0.85f;
                 p.Alpha = 1f; p.C0 = c0; p.C1 = c1; p.Cell = cell;
-                p.Flags = PF.Bounce | (Ultra ? PF.Shadow : PF.None) | (additive ? PF.Additive : PF.None);
+                p.Flags = PF.Bounce | PF.Shadow | (additive ? PF.Additive : PF.None);
                 p.Restitution = restitution; p.Friction = 0.6f;
             }
         }
@@ -1051,22 +1052,30 @@ namespace DemonDefencePC
             return q;
         }
 
+        private static readonly Vector2 BoardCenter = new Vector2(400f, 240f);
+        /// <summary>Lo que se aleja la sombra de un fragmento por cada unidad de altura, y altura a la que desaparece.</summary>
+        private const float ShadowDrift = 0.45f, ShadowCeiling = 110f;
+
         private static int BuildShadows()
         {
             int q = 0;
             Vector4 uv = CellUv(CellGlow);
+            // Misma luz que torres y objetos: cuanto mas alto vuela el fragmento, mas lejos cae su sombra.
+            Vector2 away = WorldAtmosphere.TowardsLight(BoardCenter) * -ShadowDrift;
             for (int i = 0; i < s_count; i++)
             {
                 ref Particle p = ref s_p[i];
                 if ((p.Flags & PF.Shadow) == 0) continue;
                 float t = p.Age / p.Life;
-                float hFade = MathHelper.Clamp(1f - p.Pos.Z / 90f, 0f, 1f);
-                float a = 0.42f * hFade * (1f - t * t);
+                // Al subir, la sombra encoge y se aclara; al rebotar en el suelo vuelve a crecer bajo el fragmento.
+                float low = MathHelper.Clamp(1f - p.Pos.Z / ShadowCeiling, 0f, 1f);
+                float a = ((p.Flags & PF.Additive) != 0 ? 0.22f : 0.50f) * low * (1f - t * t);
                 if (a <= 0.01f) continue;
-                float size = MathHelper.Lerp(p.Size0, p.Size1, t) * (1.4f + p.Pos.Z / 45f);
+                Vector2 ground = new Vector2(p.Pos.X, p.Pos.Y - 1f) + away * p.Pos.Z;
+                a *= WorldShadows.KeepAt(ground);
+                float size = MathHelper.Lerp(p.Size0, p.Size1, t) * (0.7f + 1.1f * low);
                 var col = new Color(0f, 0f, 0f, a);
-                q = WriteQuad(s_shadowVerts, q, new Vector2(p.Pos.X + p.Pos.Z * 0.15f, p.Pos.Y - 1f),
-                    new Vector2(size * 0.6f, 0f), new Vector2(0f, size * 0.42f), col, uv);
+                q = WriteQuad(s_shadowVerts, q, ground, new Vector2(size * 0.75f, 0f), new Vector2(0f, size * 0.48f), col, uv);
             }
             return q;
         }
@@ -1083,7 +1092,7 @@ namespace DemonDefencePC
 
         internal static void DrawShadows()
         {
-            if (s_count == 0 || !Ultra) return;
+            if (s_count == 0 || !(DisplayManager.Settings.Shadows || DynamicLighting.Enabled)) return;
             int quads = BuildShadows();
             if (quads == 0) return;
             DrawWith(quads, s_shadowVerts);

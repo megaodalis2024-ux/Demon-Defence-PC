@@ -4,6 +4,7 @@
 //    atenua y vuelve a entrar por otro sitio con otro recorrido: nunca se repite el mismo dibujo.
 //  - MANCHA: se dibuja sobre el suelo y el camino, dentro de DynamicLighting.DrawGround: por debajo de sombras, torres,
 //    enemigos y particulas, que quedan de pie encima de la luz.
+//  - SOMBRAS: la direccion del haz (TowardsLight) y la mancha (ShadowPool) deciden las de todo el tablero (WorldShadows).
 //  - HAZ: cae desde un punto lejano fijo hasta el centro de su mancha (por eso se inclina segun donde este). Va por encima
 //    de torres y enemigos, pero por debajo de las particulas y del HUD: no les lava el color.
 //  - NUBES: una penumbra suave que se desplaza en sentido contrario y se abre donde da la luz.
@@ -52,7 +53,7 @@ namespace DemonDefencePC
         public float Ground, Beam;
         /// <summary>Inclinacion del haz en el centro del tablero, en grados sobre la horizontal (90 = vertical).</summary>
         public float BeamAngle;
-        /// <summary>La luz viene de la derecha. Las sombras del juego caen a la derecha: con false casan.</summary>
+        /// <summary>La luz viene de la derecha. Las sombras la siguen solas (WorldShadows).</summary>
         public bool FromRight;
         /// <summary>Oscurecimiento de la esquina opuesta y de los bordes, y color de esa sombra (tambien el de las nubes).</summary>
         public float Penumbra, EdgeVignette;
@@ -251,7 +252,8 @@ namespace DemonDefencePC
         }
 
         /// <summary>Luz de la mancha (0..1) en un punto del suelo.</summary>
-        private static float PoolAt(Vector2 p)
+        /// <param name="shown">Cuenta tambien lo que la mancha cede ante las luces de las torres (lo que se ve en el suelo).</param>
+        private static float PoolAt(Vector2 p, bool shown = false)
         {
             float sum = 0f;
             for (int i = 0; i < FocusCount; i++)
@@ -260,10 +262,18 @@ namespace DemonDefencePC
                 if (l.Power <= 0.01f) continue;
                 Vector2 v = p - l.Center;
                 float a = Vector2.Dot(v, l.Up) / l.Length, b = Vector2.Dot(v, l.Side) / l.Width, r = a * a + b * b;
-                if (r < 1f) sum += l.Power * Smooth(0f, 0.6f, 1f - (float)Math.Sqrt(r));
+                if (r < 1f) sum += l.Power * (shown ? s_yield[i] : 1f) * Smooth(0f, 0.6f, 1f - (float)Math.Sqrt(r));
             }
             return Math.Min(1f, sum);
         }
+
+        // ------------------------------------------------------------------ sombras
+
+        /// <summary>Direccion (unitaria) desde un punto del suelo hacia el origen del haz de este mundo. Las sombras van al reves.</summary>
+        internal static Vector2 TowardsLight(Vector2 p) => s_preset == null ? new Vector2(-0.56f, 0.83f) : Vector2.Normalize(s_source - p);
+
+        /// <summary>Luz (0..1) de la mancha que se ve en el suelo. Sin lumbrera dibujada, un valor medio igual en todo el mapa.</summary>
+        internal static float ShadowPool(Vector2 p) => !Enabled || s_preset == null || !DynamicLighting.Enabled ? 0.6f : PoolAt(p, true);
 
         /// <summary>Luz (0..1) en un punto del tablero: dentro de una mancha o de un haz.</summary>
         internal static float LightAt(Vector2 p)
